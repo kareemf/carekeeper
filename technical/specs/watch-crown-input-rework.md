@@ -215,11 +215,97 @@ are combined, with the hint "Opens an editor".
 
 ## Status
 
-- [ ] Spec
-- [ ] `CrownValueScale` + tests
-- [ ] `CrownValueEditor` + `ValueSummaryRow`
-- [ ] Track Activity rework
-- [ ] Activity Detail edit-mode rework
-- [ ] User docs (`docs/how-to/use-watch-app.md`, `set-reminders.md`, `track-activity.md`)
-- [ ] Build number bump for TestFlight
+- [x] Spec
+- [x] `CrownValueScale` + tests
+- [x] `CrownValueEditor` + `ValueSummaryRow`
+- [x] Track Activity rework
+- [x] Activity Detail edit-mode rework
+- [x] User docs (`docs/how-to/use-watch-app.md`, `set-reminders.md`, `track-activity.md`)
+- [x] Build number bump for TestFlight (5)
+- [ ] Compile and unit tests in Xcode (see Handover)
 - [ ] Manual verification on device
+- [ ] Re-capture watch screenshots in `docs/screenshots/`
+
+## Handover for a local session
+
+The implementation was written in a cloud session **without a Swift toolchain**. Nothing
+here has been compiled or run. A local session with Xcode should do the following, in order.
+
+**Branch:** `claude/inspiring-albattani-49cn43`
+
+**Files touched**
+
+| File | Change |
+|---|---|
+| `CareKeeper/Shared/Utilities/CrownValueScale.swift` | New: scale + `DurationText` (iOS and watch targets) |
+| `CareKeeperTests/CrownValueScaleTests.swift` | New: unit tests |
+| `CareKeeper Watch App/Views/CrownValueEditor.swift` | New: editor, presets, `CrownValueText`, `ValueSummaryRow` |
+| `CareKeeper Watch App/Views/TrackActivityView.swift` | Form → `List` of rows |
+| `CareKeeper Watch App/Views/ActivityDetailView.swift` | Edit-mode inputs → rows |
+| `CareKeeper.xcodeproj/project.pbxproj` | The three new files registered by hand; build number 5 |
+| `project.yml` | Build number 5 (new files are covered by existing source paths) |
+
+**1. Build**
+
+```bash
+git fetch origin claude/inspiring-albattani-49cn43 && git checkout claude/inspiring-albattani-49cn43
+```
+
+```bash
+xcodebuild -project CareKeeper.xcodeproj -scheme "CareKeeper Watch App" -destination 'generic/platform=watchOS Simulator' build
+```
+
+```bash
+xcodebuild -project CareKeeper.xcodeproj -scheme CareKeeper -destination 'generic/platform=iOS Simulator' build
+```
+
+If the project fails to open or a new file is "missing", the hand edit of `project.pbxproj`
+is the suspect. Regenerate with `xcodegen generate` (the new files sit under existing
+source paths) and commit the regenerated project.
+
+APIs most worth checking if the compiler complains (all expected on watchOS 10):
+`sensoryFeedback(trigger:_:)` with the closure form, `accessibilityAdjustableAction`,
+`digitalCrownRotation(_:from:through:by:sensitivity:isContinuous:isHapticFeedbackEnabled:)`,
+the two-parameter `onChange(of:)`, and the SF Symbol names `digitalcrown.arrow.clockwise`
+and `hand.tap`. A wrong symbol name doesn't break the build, it just renders nothing, so
+check the glyph shows in the simulator.
+
+**2. Unit tests**
+
+```bash
+xcodebuild test -project CareKeeper.xcodeproj -scheme CareKeeper -destination 'platform=iOS Simulator,name=iPhone 16' -only-testing:CareKeeperTests/CrownValueScaleTests
+```
+
+Then run the full `CareKeeperTests` target to confirm nothing else moved. The expected
+values in `CrownValueScaleTests` were checked against a Python mirror of the scale logic.
+
+**3. Simulator: smallest watch size**
+
+Walk through the manual checklist under Testing above. The behaviours most likely to need
+tuning:
+
+- **Auto-focus on appear.** `.task { isCrownFocused = true }` may need a short delay on
+  some watchOS versions. If the green border is not there when an editor opens, try
+  `try? await Task.sleep(for: .milliseconds(150))` before setting focus.
+- **Tap to refocus.** If `.onTapGesture` on the focusable box doesn't take focus back, wrap
+  the box's content in a `Button` with `.buttonStyle(.plain)` whose action sets focus.
+- **Layout on the small watch.** The −/value/+ row and the preset strip should fit below
+  the title without vertical scrolling. If they don't, lower `minHeight: 64` or the button
+  size (keep hit targets ≥ 38 pt).
+- **Double focus ring.** If watchOS draws its own focus effect around the box as well as
+  ours, add `.focusEffectDisabled()` (watchOS 10+).
+- **Save button in the List.** `.borderedProminent` + `.listRowBackground(Color.clear)`.
+  Check it looks like one green button, not a button on a platter.
+
+**4. Ship**
+
+Push fixes to the same branch. Xcode Cloud is expected to pick up the branch and send
+build 5 to TestFlight. If build 5 is already used, bump `CURRENT_PROJECT_VERSION` in
+`project.yml` and both entries in `project.pbxproj` again.
+
+**5. Afterwards**
+
+- Device check on a physical watch (crown feel, haptics, VoiceOver).
+- Re-capture the watch screenshots referenced in `docs/how-to/use-watch-app.md`,
+  `track-activity.md` and `set-reminders.md`. They still show the old inline crown boxes.
+- Tick the remaining Status boxes above.
