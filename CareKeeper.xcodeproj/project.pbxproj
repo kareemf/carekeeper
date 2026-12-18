@@ -193,6 +193,7 @@
 		9EE63419F7F455E51F3A6228 /* CrownValueScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E7B5CAC3E43A72DAF4F570 /* CrownValueScale.swift */; };
 		BBA04CF66AE34D4D0C0F7679 /* CrownValueScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E7B5CAC3E43A72DAF4F570 /* CrownValueScale.swift */; };
 		C5EC92F985B885510975A1CA /* CrownValueScaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6CF8F409590748D85AAE65A /* CrownValueScaleTests.swift */; };
+		126ACB8CACF50C6EFEFFA553 /* CrownValueEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 163A1E10F9389BC1C6A53191 /* CrownValueEditor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -388,6 +389,7 @@
 		FFF8AB3750E092280F6B93E1 /* CareKeeperWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareKeeperWatchApp.swift; sourceTree = "<group>"; };
 		28E7B5CAC3E43A72DAF4F570 /* CrownValueScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueScale.swift; sourceTree = "<group>"; };
 		F6CF8F409590748D85AAE65A /* CrownValueScaleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueScaleTests.swift; sourceTree = "<group>"; };
+		163A1E10F9389BC1C6A53191 /* CrownValueEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueEditor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -587,6 +589,7 @@
 		7472EFCCE75EDA2301426A37 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				163A1E10F9389BC1C6A53191 /* CrownValueEditor.swift */,
 				006FB7D6F3CF5C1F82A959E6 /* ActivityDetailView.swift */,
 				73D3B0237A1629CAD6628A7E /* ActivityListView.swift */,
 				0D16A365A7CB69E3FF4A955A /* CareeDetailView.swift */,
@@ -1164,6 +1167,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				126ACB8CACF50C6EFEFFA553 /* CrownValueEditor.swift in Sources */,
 				BBA04CF66AE34D4D0C0F7679 /* CrownValueScale.swift in Sources */,
 				1358B9D3286B3C8C31AF2D1A /* Activity.swift in Sources */,
 				55BFB4F90A35463A9C34B7A2 /* ActivityDetailView.swift in Sources */,
