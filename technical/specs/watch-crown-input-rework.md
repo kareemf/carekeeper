@@ -222,7 +222,8 @@ are combined, with the hint "Opens an editor".
 - [x] Activity Detail edit-mode rework
 - [x] User docs (`docs/how-to/use-watch-app.md`, `set-reminders.md`, `track-activity.md`)
 - [x] Build number bump for TestFlight (5)
-- [ ] Compile and unit tests in Xcode (see Handover)
+- [x] Compile and unit tests in Xcode (see Handover)
+- [x] Manual verification in the 40 mm simulator (see Local session results)
 - [ ] Manual verification on device
 - [ ] Re-capture watch screenshots in `docs/screenshots/`
 
@@ -309,3 +310,41 @@ build 5 to TestFlight. If build 5 is already used, bump `CURRENT_PROJECT_VERSION
 - Re-capture the watch screenshots referenced in `docs/how-to/use-watch-app.md`,
   `track-activity.md` and `set-reminders.md`. They still show the old inline crown boxes.
 - Tick the remaining Status boxes above.
+
+## Local session results (2026-12-18)
+
+**Build and tests:** both schemes compiled for the simulator without changes and without
+warnings in the new files. The hand-edited `project.pbxproj` worked, so `xcodegen generate`
+was not needed. `CrownValueScaleTests` passed (11 of 11), as did the full `CareKeeperTests`
+target (130 of 130). Both SF Symbols (`digitalcrown.arrow.clockwise`, `hand.tap`) exist.
+
+**Simulator (Apple Watch SE 3, 40 mm):** the simulator has no iCloud account, so the
+checklist ran against a temporary harness: a DEBUG launch argument that showed Track and
+Detail with preview data. An XCUITest probe drove it with taps and `rotateDigitalCrown`.
+Neither the harness nor the probe was committed.
+
+- 1 ✅ Quantity, Time and Reminder adjusted by the crown on every reopen, without a tap.
+- 2 ✅ Crown still adjusted after a preset tap, after a + tap, and after tapping the box.
+- 3 ✅ Green border and crown glyph were visible on open and after −/+/preset taps. Focus
+  was never lost, so the hand-tap glyph and tap-to-refocus after a real focus loss were
+  not exercised.
+- 5 ✅ Usable at accessibility XXXL (after the fix below).
+- 7 ✅ Detail: opening Time without a change and saving kept the recorded time. Picking
+  "15m" and saving updated it.
+- 9 ✅ (UI only) The 1d preset plus the crown reached about 2.5 days out, with the right
+  date. Notification scheduling was not observed.
+- Layout: no vertical scrolling in any editor at 40 mm. No double focus ring. Save renders
+  as a single green button. None of the handover fallbacks (focus delay, `Button` wrapper,
+  `.focusEffectDisabled()`, smaller sizes) were needed.
+- Not verified here: 4 (VoiceOver), 6 (Differentiate Without Color / Reduce Motion
+  toggles), 8 (existing watch reminder in Detail). Leave these for the device check.
+
+**Fixes made:**
+- Activity Detail discarded every editor change: `onAppear` re-ran
+  `initializeEditingValues()` when popping back from the editor. It is now skipped while
+  editing.
+- Off-day times included the year ("Dec 20, 2026 at 11:28 PM") and truncated in the
+  editor box and the Remind me row. The year is now dropped unless it differs from the
+  current one, and the editor value may wrap to two lines.
+- At accessibility text sizes the editor value truncated "11:20 AM" to "11:20…". Its
+  minimum scale factor is now 0.3 at those sizes.
