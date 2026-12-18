@@ -106,6 +106,7 @@ struct CrownValueEditor: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var crownTick: Double = 0
     @FocusState private var isCrownFocused: Bool
@@ -203,7 +204,9 @@ struct CrownValueEditor: View {
                 .monospacedDigit()
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .minimumScaleFactor(0.5)
+                // The box is narrow on a 40 mm watch; at accessibility text sizes shrink
+                // further rather than truncate "11:20 AM" to "11:20…".
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.3 : 0.5)
 
             if let secondaryText, let detail = secondaryText(value) {
                 Text(detail)
