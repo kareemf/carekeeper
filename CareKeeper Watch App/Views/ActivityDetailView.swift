@@ -21,7 +21,6 @@ struct ActivityDetailView: View {
     @State private var reminderMinutesAhead: Double = 5
     @State private var reminderAnchorDueDate: Date?
     @State private var hasAdjustedReminderMinutes = false
-    @State private var isSettingReminderMinutes = false
     @State private var reminderWasOriginallyEnabled = false
     @State private var showReminderDisableConfirmation = false
     @State private var isSaving = false
@@ -30,11 +29,8 @@ struct ActivityDetailView: View {
     @State private var showingDeleteSuccess = false
     @State private var showingSaveSuccess = false
     @State private var error: Error?
-    @FocusState private var timeInputFocused: Bool
-    @FocusState private var reminderInputFocused: Bool
 
     @StateObject private var locationManager = LocationManager()
-    private let reminderWindowMinutes: Double = Double(60 * 24 * 7)
 
     private var activityType: ActivityTypeSnapshot? {
         // Find activity type across all loaded carees
@@ -333,14 +329,12 @@ struct ActivityDetailView: View {
         hasAdjustedReminderMinutes = false
         reminderEnabled = reminderWasOriginallyEnabled
 
-        isSettingReminderMinutes = true
         if let dueDate = currentActivity.reminderDueDate {
             reminderMinutesAhead = clampReminderMinutes(minutesUntil(date: dueDate))
         } else {
             reminderMinutesAhead = defaultReminderMinutesAhead()
             reminderAnchorDueDate = nil
         }
-        isSettingReminderMinutes = false
     }
 
     private func startEditing() {
@@ -348,7 +342,6 @@ struct ActivityDetailView: View {
         withAnimation {
             isEditing = true
         }
-        timeInputFocused = false
     }
 
     private func cancelEditing() {
@@ -480,71 +473,47 @@ struct ActivityDetailView: View {
         }
     }
 
+    /// Time row in edit mode. Shows the recorded time until the user changes it in the
+    /// editor; only then is `useCustomTime` set, so saving keeps the recorded time otherwise.
     private var editingTimeView: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Time", systemImage: "clock")
-                .font(.caption)
-                .foregroundColor(.secondary)
-
-            Toggle(isOn: $useCustomTime) {
-                Text(useCustomTime ? "Custom" : "Recorded")
-                    .font(.body)
+        NavigationLink {
+            CrownValueEditor(
+                title: "Time",
+                value: $minutesAgo,
+                scale: .minutesAgo,
+                presets: CrownValuePreset.minutesAgo,
+                primaryText: { CrownValueText.timeAgo(minutes: $0) },
+                secondaryText: { CrownValueText.agoDetail(minutes: $0) },
+                spokenValue: { CrownValueText.spokenTimeAgo(minutes: $0) },
+                onUserAdjust: { useCustomTime = true }
+            )
+            .onAppear {
+                refreshMinutesAgoFromRecordedTime()
             }
-            .onChange(of: useCustomTime) { _, newValue in
-                timeInputFocused = newValue
-            }
-
+        } label: {
             if useCustomTime {
-                VStack(spacing: 4) {
-                    HStack {
-                        Text(editedDateTime, style: .time)
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                        Spacer()
-                    }
-
-                    HStack {
-                        Text("\(Int(minutesAgo)) min ago")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                    }
-                }
-                .padding()
-                .background(Color.gray.opacity(0.3))
-                .cornerRadius(8)
-                .focusable(true)
-                .focused($timeInputFocused)
-                .digitalCrownRotation(
-                    $minutesAgo,
-                    from: 0,
-                    through: 1440,
-                    by: 1,
-                    sensitivity: .low,
-                    isContinuous: false,
-                    isHapticFeedbackEnabled: true
+                ValueSummaryRow(
+                    title: "Time",
+                    systemImage: "clock",
+                    value: CrownValueText.timeAgo(minutes: minutesAgo),
+                    detail: CrownValueText.agoDetail(minutes: minutesAgo)
                 )
             } else {
-                VStack(spacing: 4) {
-                    HStack {
-                        Text(currentActivity.dateTime, style: .time)
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                        Spacer()
-                    }
-
-                    HStack {
-                        Text(currentActivity.dateTime, style: .date)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                    }
-                }
-                .padding()
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(8)
+                ValueSummaryRow(
+                    title: "Time",
+                    systemImage: "clock",
+                    value: currentActivity.dateTime.formatted(date: .omitted, time: .shortened),
+                    detail: currentActivity.dateTime.formatted(date: .abbreviated, time: .omitted)
+                )
             }
         }
+    }
+
+    /// Until the user changes the time, keep the editor's starting value pinned to the
+    /// recorded time so it does not drift while the form is open.
+    private func refreshMinutesAgoFromRecordedTime() {
+        guard !useCustomTime else { return }
+        minutesAgo = max(0, Date().timeIntervalSince(currentActivity.dateTime) / 60)
     }
 
     private var readOnlyTimeView: some View {
@@ -588,61 +557,52 @@ struct ActivityDetailView: View {
                     } else {
                         reminderAnchorDueDate = nil
                         hasAdjustedReminderMinutes = false
-                        reminderInputFocused = false
                     }
                 } else {
                     if !oldValue {
-                        if reminderWasOriginallyEnabled,
-                           reminderAnchorDueDate != nil
-                        {
-                            reminderInputFocused = false
-                        } else {
+                        if !(reminderWasOriginallyEnabled && reminderAnchorDueDate != nil) {
                             reminderAnchorDueDate = nil
                             hasAdjustedReminderMinutes = false
-                            setReminderMinutesAhead(defaultReminderMinutesAhead())
-                            reminderInputFocused = true
+                            reminderMinutesAhead = defaultReminderMinutesAhead()
                         }
                     }
                 }
             }
 
             if reminderEnabled {
-                VStack(spacing: 4) {
-                    HStack {
-                        Text(currentEditingReminderDueDate(), style: .time)
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                        Spacer()
-                    }
-
-                    HStack {
-                        Text("in \(Int(reminderMinutesAhead)) min")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                    }
-                }
-                .padding()
-                .background(Color.gray.opacity(0.3))
-                .cornerRadius(8)
-                .focusable(true)
-                .focused($reminderInputFocused)
-                .digitalCrownRotation(
-                    $reminderMinutesAhead,
-                    from: reminderMinutesRange.lowerBound,
-                    through: reminderMinutesRange.upperBound,
-                    by: 1,
-                    sensitivity: .low,
-                    isContinuous: false,
-                    isHapticFeedbackEnabled: true
-                )
-                .onChange(of: reminderMinutesAhead) { _, _ in
-                    guard !isSettingReminderMinutes else { return }
-                    reminderAnchorDueDate = nil
-                    hasAdjustedReminderMinutes = true
+                NavigationLink {
+                    CrownValueEditor(
+                        title: "Reminder",
+                        value: $reminderMinutesAhead,
+                        scale: .reminderMinutesAhead,
+                        presets: CrownValuePreset.reminderMinutesAhead,
+                        primaryText: { _ in CrownValueText.clock(currentEditingReminderDueDate()) },
+                        secondaryText: { _ in reminderInDetail() },
+                        spokenValue: { _ in
+                            CrownValueText.spokenIn(
+                                minutes: minutesUntil(date: currentEditingReminderDueDate()),
+                                dueDate: currentEditingReminderDueDate()
+                            )
+                        },
+                        onUserAdjust: {
+                            reminderAnchorDueDate = nil
+                            hasAdjustedReminderMinutes = true
+                        }
+                    )
+                } label: {
+                    ValueSummaryRow(
+                        title: "Remind me",
+                        systemImage: "bell.badge",
+                        value: CrownValueText.clock(currentEditingReminderDueDate()),
+                        detail: reminderInDetail()
+                    )
                 }
             }
         }
+    }
+
+    private func reminderInDetail() -> String {
+        CrownValueText.inDetail(minutes: minutesUntil(date: currentEditingReminderDueDate()))
     }
 
     @ViewBuilder
@@ -687,9 +647,6 @@ struct ActivityDetailView: View {
         return (symbolName, relative)
     }
 
-    private var reminderMinutesRange: ClosedRange<Double> {
-        1 ... reminderWindowMinutes
-    }
 
     private func currentEditingReminderDueDate() -> Date {
         if reminderEnabled,
@@ -709,17 +666,11 @@ struct ActivityDetailView: View {
     }
 
     private func clampReminderMinutes(_ value: Double) -> Double {
-        min(max(value, reminderMinutesRange.lowerBound), reminderMinutesRange.upperBound)
+        CrownValueScale.reminderMinutesAhead.clamp(value)
     }
 
     private func defaultReminderMinutesAhead() -> Double {
         clampReminderMinutes(5)
-    }
-
-    private func setReminderMinutesAhead(_ value: Double) {
-        isSettingReminderMinutes = true
-        reminderMinutesAhead = value
-        isSettingReminderMinutes = false
     }
 
     private func minutesUntil(date: Date) -> Double {
@@ -801,34 +752,19 @@ struct ActivityDetailView: View {
             // Quantity
             if activityType?.hasQuantity == true {
                 if isEditing {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(activityType?.quantityUnit ?? "Quantity", systemImage: "number")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-
-                        HStack {
-                            Text(String(format: "%.1f", editedQuantity))
-                                .font(.title3)
-                                .fontWeight(.semibold)
-
-                            if let unit = activityType?.quantityUnit {
-                                Text(unit)
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                            }
-
-                            Spacer()
-                        }
-                        .padding()
-                        .background(Color.gray.opacity(0.3))
-                        .cornerRadius(8)
-                        .focusable(true)
-                        .digitalCrownRotation(
-                            $editedQuantity,
-                            from: 0,
-                            through: 100,
-                            by: 0.5,
-                            sensitivity: .medium
+                    NavigationLink {
+                        CrownValueEditor(
+                            title: "Quantity",
+                            value: $editedQuantity,
+                            scale: .quantity,
+                            primaryText: { quantityText($0) },
+                            spokenValue: { quantityText($0) }
+                        )
+                    } label: {
+                        ValueSummaryRow(
+                            title: "Quantity",
+                            systemImage: "number",
+                            value: quantityText(editedQuantity)
                         )
                     }
                 } else if let quantity = currentActivity.quantity {
@@ -871,6 +807,14 @@ struct ActivityDetailView: View {
                 }
             }
         }
+    }
+
+    private func quantityText(_ value: Double) -> String {
+        let number = String(format: "%.1f", value)
+        if let unit = activityType?.quantityUnit, !unit.isEmpty {
+            return "\(number) \(unit)"
+        }
+        return number
     }
 
     @ViewBuilder
