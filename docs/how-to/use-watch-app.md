@@ -77,28 +77,31 @@ For activities with quantity (feeding, water, etc.):
 
 1. Tap your caree
 2. Tap the activity type button
-3. Quantity adjustment screen appears
-4. **Use Digital Crown** to adjust:
+3. Tap the **Quantity** row
+4. The quantity editor opens with the value outlined in green, ready for the Digital Crown:
    - Turn clockwise: increase
    - Turn counterclockwise: decrease
-   - Spin faster for bigger jumps
-5. Tap **Save**
+   - Or tap **−** / **+**
+5. Tap ✓ (or go back) to return to the form
+6. Tap **Save**
 
 ![Watch quantity adjustment with Digital Crown highlighted](../screenshots/watch-quantity-adjustment-with-digital-crown-highlighted.PNG)
 
-!!! tip "Digital Crown Mastery"
-    - **Slow turn**: Adjust by 0.5 units (e.g., 3.0 → 3.5 → 4.0)
-    - **Fast spin**: Jump by 1-5 units
-    - **Press**: Same as tapping Save
+!!! tip "Which value does the crown change?"
+    When a value is outlined in **green** with a Digital Crown symbol above it, the crown adjusts it.
+    If you see a hand symbol and a thin grey outline instead, tap the value to give it the crown again.
+    Each crown click moves 0.5 units (e.g., 3.0 → 3.5 → 4.0).
 
 ### Custom Time
 
 By default, activities are tracked at "Now". To change the time:
 
-1. On the quantity screen, swipe down or scroll
-2. Toggle **Custom Time** to ON
-3. Scroll or use Digital Crown to adjust time
-4. Tap **Save**
+1. On the tracking screen, tap the **Time** row (it shows **Now**)
+2. Pick a shortcut (**5m**, **15m**, **30m**, **1h**, **2h** ago) or turn the Digital Crown.
+   Steps are 1 minute for the first hour, then 5 minutes, up to 24 hours ago.
+3. Tap ✓ (or go back), then tap **Save**
+
+Choose **Now** to go back to the current time.
 
 ![Custom time toggle on watch](../screenshots/custom-time-toggle-on-watch.PNG){: .doc-screenshot }
 
@@ -156,8 +159,10 @@ To filter by activity type:
 1. Open activity list
 2. Tap the activity
 3. Tap **Edit**
-4. Use Digital Crown to adjust quantity or time
+4. Tap the **Quantity**, **Time** or **Remind me** row and adjust it with the Digital Crown, **−** / **+**, or a shortcut
 5. Tap **Save**
+
+Until you change it, the Time row keeps the originally recorded time.
 
 <!-- ![Watch edit activity screen](../screenshots/watch-edit-activity-screen.PNG) -->
 
