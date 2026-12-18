@@ -44,12 +44,18 @@ extension CrownValuePreset {
 
 /// Display strings shared by the Track and Activity Detail screens and their editors.
 enum CrownValueText {
-    /// Clock time, with the date added when it is not today.
+    /// Clock time, with a short date ("Dec 20, 11:28 PM") added when it is not today.
+    /// The year is only shown when it differs from this year, so the text fits a 40 mm watch.
     static func clock(_ date: Date) -> String {
-        if Calendar.current.isDateInToday(date) {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) {
             return date.formatted(date: .omitted, time: .shortened)
         }
-        return date.formatted(date: .abbreviated, time: .shortened)
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day().hour().minute()
+        if !calendar.isDate(date, equalTo: Date(), toGranularity: .year) {
+            style = style.year()
+        }
+        return date.formatted(style)
     }
 
     static func date(minutesAgo: Double) -> Date {
@@ -195,7 +201,8 @@ struct CrownValueEditor: View {
                 .font(.title3)
                 .fontWeight(.semibold)
                 .monospacedDigit()
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
                 .minimumScaleFactor(0.5)
 
             if let secondaryText, let detail = secondaryText(value) {
