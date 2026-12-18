@@ -202,6 +202,9 @@ struct ActivityDetailView: View {
             }
         }
         .onAppear {
+            // Also fires when returning from a pushed CrownValueEditor; re-initializing
+            // then would discard the value the user just set.
+            guard !isEditing else { return }
             initializeEditingValues()
         }
         .onChange(of: dataProvider.recentActivitiesByCaree[currentActivity.careeID]) { _, _ in
