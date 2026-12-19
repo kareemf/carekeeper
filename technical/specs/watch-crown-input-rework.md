@@ -177,7 +177,16 @@ are combined, with the hint "Opens an editor".
   becomes a "Remind me" row. `onUserAdjust` clears the anchor due date, which replaces the
   `onChange` and `isSettingReminderMinutes` guard.
 - The Quantity box becomes a Quantity row.
-- Read-only mode, location, notes, delete and sync badges are unchanged.
+- Edit mode is a watch `List`, like Track, so rows get native platters instead of the
+  capsule button style a `NavigationLink` gets inside a `ScrollView` (which clipped
+  multi-line rows). Row order matches Track: Quantity, Time, Update Location, Reminder,
+  Remind me, Notes. Save and Cancel stay in the toolbar.
+- Edit mode drops the large icon and name header. The sync badge stays as a compact pill;
+  the failure message and Retry button show only in read-only mode.
+- In edit mode, location is an "Update Location" toggle with a status line. The map
+  preview shows only in read-only mode.
+- An iPhone-created reminder shows as a single read-only row in edit mode.
+- Read-only mode, delete and the save path are unchanged.
 
 ## Scope & Constraints
 
@@ -348,3 +357,8 @@ Neither the harness nor the probe was committed.
   current one, and the editor value may wrap to two lines.
 - At accessibility text sizes the editor value truncated "11:20 AM" to "11:20…". Its
   minimum scale factor is now 0.3 at those sizes.
+- Follow-up: the Detail edit mode was rebuilt as a `List` (see Activity Detail edit mode
+  above). Verified in the 40 mm simulator at default and XXXL text: no clipped rows,
+  edits survive returning from an editor, an unchanged save keeps the recorded time, an
+  existing watch reminder shows its due time, and turning it off asks "Remove
+  reminder?" (Cancel keeps it).

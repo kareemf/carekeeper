@@ -60,71 +60,12 @@ struct ActivityDetailView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                // Header with icon and name
-                VStack(spacing: 8) {
-                    ActivityTypeIconView(icon: activityType?.icon ?? "")
-                        .font(.system(size: 50))
-
-                    Text(activityType?.name ?? "Activity")
-                        .font(.title3)
-                        .fontWeight(.semibold)
-
-                    // Sync state if not synced
-                    if currentActivity.syncState != .synced {
-                        syncStateBadge
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-
-                // Details sections
-                detailsSection
-                    .padding(.horizontal)
-
-                if isEditing || currentActivity.notes != nil || currentActivity.quantity != nil {
-                    Divider()
-                    additionalInfoSection
-                        .padding(.horizontal)
-                }
-
-                if currentActivity.latitude != nil, currentActivity.longitude != nil {
-                    Divider()
-                    locationSection
-                        .padding(.horizontal)
-                }
-
-                // Delete button (only shown when not editing)
-                if !isEditing {
-                    Divider()
-                        .padding(.top, 8)
-
-                    Button(role: .destructive) {
-                        showingDeleteConfirmation = true
-                    } label: {
-                        HStack {
-                            Spacer()
-                            if isDeleting {
-                                ProgressView()
-                                    .scaleEffect(0.8)
-                                Text("Deleting...")
-                            } else {
-                                Image(systemName: "trash")
-                                Text("Delete Activity")
-                            }
-                            Spacer()
-                        }
-                        .padding(.vertical, 8)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.red)
-                    .disabled(isDeleting)
-                    .padding(.horizontal)
-                    .padding(.bottom)
-                }
+        Group {
+            if isEditing {
+                editingList
+            } else {
+                readOnlyContent
             }
-            .padding(.vertical)
         }
         .navigationTitle(Text(currentActivity.dateTime, style: .date))
         .navigationBarTitleDisplayMode(.inline)
@@ -214,6 +155,74 @@ struct ActivityDetailView: View {
         .errorAlert($error)
     }
 
+    // MARK: - Read-only mode
+
+    private var readOnlyContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                // Header with icon and name
+                VStack(spacing: 8) {
+                    ActivityTypeIconView(icon: activityType?.icon ?? "")
+                        .font(.system(size: 50))
+
+                    Text(activityType?.name ?? "Activity")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+
+                    // Sync state if not synced
+                    if currentActivity.syncState != .synced {
+                        syncStateBadge
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+
+                // Details sections
+                readOnlyDetailsSection
+                    .padding(.horizontal)
+
+                if currentActivity.notes != nil || currentActivity.quantity != nil {
+                    Divider()
+                    additionalInfoSection
+                        .padding(.horizontal)
+                }
+
+                if currentActivity.latitude != nil, currentActivity.longitude != nil {
+                    Divider()
+                    locationSection
+                        .padding(.horizontal)
+                }
+
+                Divider()
+                    .padding(.top, 8)
+
+                Button(role: .destructive) {
+                    showingDeleteConfirmation = true
+                } label: {
+                    HStack {
+                        Spacer()
+                        if isDeleting {
+                            ProgressView()
+                                .scaleEffect(0.8)
+                            Text("Deleting...")
+                        } else {
+                            Image(systemName: "trash")
+                            Text("Delete Activity")
+                        }
+                        Spacer()
+                    }
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.bordered)
+                .tint(.red)
+                .disabled(isDeleting)
+                .padding(.horizontal)
+                .padding(.bottom)
+            }
+            .padding(.vertical)
+        }
+    }
+
     // MARK: - Sections
 
     private var deleteSuccessToast: some View {
@@ -275,8 +284,9 @@ struct ActivityDetailView: View {
             .background(Color.orange.opacity(0.2))
             .cornerRadius(12)
 
-            // Show error details for failed state
-            if case let .failed(errorMessage) = currentActivity.syncState {
+            // Show error details for failed state (read-only mode only; in edit mode the
+            // details and Retry button would take over the form on a small watch)
+            if !isEditing, case let .failed(errorMessage) = currentActivity.syncState {
                 VStack(spacing: 8) {
                     Text(errorMessage)
                         .font(.caption2)
@@ -459,20 +469,44 @@ struct ActivityDetailView: View {
         }
     }
 
-    private var detailsSection: some View {
+    private var readOnlyDetailsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if isEditing {
-                editingTimeView
-                if isPhoneReminderReadOnly {
-                    reminderReadOnlyView
-                    phoneReminderReadOnlyNotice
-                } else {
-                    reminderEditor
-                }
-            } else {
-                readOnlyTimeView
-                reminderReadOnlyView
+            readOnlyTimeView
+            reminderReadOnlyView
+        }
+    }
+
+    // MARK: - Edit mode
+
+    /// Edit mode uses a `List`, like Track Activity, so each value row gets a native
+    /// platter and full-width hit target. Order matches Track: quantity, time, location,
+    /// reminder, notes.
+    private var editingList: some View {
+        List {
+            if currentActivity.syncState != .synced {
+                syncStateBadge
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
             }
+
+            if activityType?.hasQuantity == true {
+                editingQuantityRow
+            }
+
+            editingTimeView
+
+            if showsLocationControls {
+                editingLocationRows
+            }
+
+            if isPhoneReminderReadOnly {
+                phoneReminderRow
+            } else {
+                editingReminderRows
+            }
+
+            TextField("Optional notes", text: $editedNotes, axis: .vertical)
+                .lineLimit(2 ... 4)
         }
     }
 
@@ -541,65 +575,59 @@ struct ActivityDetailView: View {
         }
     }
 
-    private var reminderEditor: some View {
-        VStack(alignment: .leading, spacing: 8) {
+    @ViewBuilder
+    private var editingReminderRows: some View {
+        Toggle(isOn: $reminderEnabled) {
             Label("Reminder", systemImage: "bell")
-                .font(.caption)
-                .foregroundColor(.secondary)
-
-            Toggle(isOn: $reminderEnabled) {
-                Text("Set Reminder")
-                    .font(.body)
-            }
-            .onChange(of: reminderEnabled) { oldValue, newValue in
-                guard oldValue != newValue else { return }
-                if !newValue {
-                    if reminderWasOriginallyEnabled {
-                        reminderEnabled = true
-                        showReminderDisableConfirmation = true
-                    } else {
+        }
+        .onChange(of: reminderEnabled) { oldValue, newValue in
+            guard oldValue != newValue else { return }
+            if !newValue {
+                if reminderWasOriginallyEnabled {
+                    reminderEnabled = true
+                    showReminderDisableConfirmation = true
+                } else {
+                    reminderAnchorDueDate = nil
+                    hasAdjustedReminderMinutes = false
+                }
+            } else {
+                if !oldValue {
+                    if !(reminderWasOriginallyEnabled && reminderAnchorDueDate != nil) {
                         reminderAnchorDueDate = nil
                         hasAdjustedReminderMinutes = false
-                    }
-                } else {
-                    if !oldValue {
-                        if !(reminderWasOriginallyEnabled && reminderAnchorDueDate != nil) {
-                            reminderAnchorDueDate = nil
-                            hasAdjustedReminderMinutes = false
-                            reminderMinutesAhead = defaultReminderMinutesAhead()
-                        }
+                        reminderMinutesAhead = defaultReminderMinutesAhead()
                     }
                 }
             }
+        }
 
-            if reminderEnabled {
-                NavigationLink {
-                    CrownValueEditor(
-                        title: "Reminder",
-                        value: $reminderMinutesAhead,
-                        scale: .reminderMinutesAhead,
-                        presets: CrownValuePreset.reminderMinutesAhead,
-                        primaryText: { _ in CrownValueText.clock(currentEditingReminderDueDate()) },
-                        secondaryText: { _ in reminderInDetail() },
-                        spokenValue: { _ in
-                            CrownValueText.spokenIn(
-                                minutes: minutesUntil(date: currentEditingReminderDueDate()),
-                                dueDate: currentEditingReminderDueDate()
-                            )
-                        },
-                        onUserAdjust: {
-                            reminderAnchorDueDate = nil
-                            hasAdjustedReminderMinutes = true
-                        }
-                    )
-                } label: {
-                    ValueSummaryRow(
-                        title: "Remind me",
-                        systemImage: "bell.badge",
-                        value: CrownValueText.clock(currentEditingReminderDueDate()),
-                        detail: reminderInDetail()
-                    )
-                }
+        if reminderEnabled {
+            NavigationLink {
+                CrownValueEditor(
+                    title: "Reminder",
+                    value: $reminderMinutesAhead,
+                    scale: .reminderMinutesAhead,
+                    presets: CrownValuePreset.reminderMinutesAhead,
+                    primaryText: { _ in CrownValueText.clock(currentEditingReminderDueDate()) },
+                    secondaryText: { _ in reminderInDetail() },
+                    spokenValue: { _ in
+                        CrownValueText.spokenIn(
+                            minutes: minutesUntil(date: currentEditingReminderDueDate()),
+                            dueDate: currentEditingReminderDueDate()
+                        )
+                    },
+                    onUserAdjust: {
+                        reminderAnchorDueDate = nil
+                        hasAdjustedReminderMinutes = true
+                    }
+                )
+            } label: {
+                ValueSummaryRow(
+                    title: "Remind me",
+                    systemImage: "bell.badge",
+                    value: CrownValueText.clock(currentEditingReminderDueDate()),
+                    detail: reminderInDetail()
+                )
             }
         }
     }
@@ -631,12 +659,26 @@ struct ActivityDetailView: View {
         }
     }
 
+    /// Edit-mode row for a reminder created on the iPhone, which the watch cannot edit.
     @ViewBuilder
-    private var phoneReminderReadOnlyNotice: some View {
-        if isPhoneReminderReadOnly {
-            Text("Reminders created on your iPhone can be viewed here but edited on the phone.")
-                .font(.footnote)
-                .foregroundColor(.secondary)
+    private var phoneReminderRow: some View {
+        if let reminderInfo = reminderDisplayInfo {
+            VStack(alignment: .leading, spacing: 4) {
+                Label("Reminder", systemImage: "bell.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+
+                HStack(spacing: 4) {
+                    Image(systemName: reminderInfo.deviceSymbolName)
+                    Text(reminderInfo.relativeText)
+                }
+                .font(.headline)
+
+                Text("Created on iPhone. Edit that reminder from your phone.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -649,7 +691,6 @@ struct ActivityDetailView: View {
         )
         return (symbolName, relative)
     }
-
 
     private func currentEditingReminderDueDate() -> Date {
         if reminderEnabled,
@@ -753,37 +794,16 @@ struct ActivityDetailView: View {
     private var additionalInfoSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Quantity
-            if activityType?.hasQuantity == true {
-                if isEditing {
-                    NavigationLink {
-                        CrownValueEditor(
-                            title: "Quantity",
-                            value: $editedQuantity,
-                            scale: .quantity,
-                            primaryText: { quantityText($0) },
-                            spokenValue: { quantityText($0) }
-                        )
-                    } label: {
-                        ValueSummaryRow(
-                            title: "Quantity",
-                            systemImage: "number",
-                            value: quantityText(editedQuantity)
-                        )
-                    }
-                } else if let quantity = currentActivity.quantity {
-                    HStack {
-                        Label("Quantity", systemImage: "number")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                        if let unit = activityType?.quantityUnit {
-                            Text("\(String(format: "%.1f", quantity)) \(unit)")
-                                .font(.body)
-                        } else {
-                            Text(String(format: "%.1f", quantity))
-                                .font(.body)
-                        }
-                    }
+            if activityType?.hasQuantity == true, let quantity = currentActivity.quantity {
+                HStack {
+                    Label("Quantity", systemImage: "number")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+
+                    Spacer()
+
+                    Text(quantityText(quantity))
+                        .font(.body)
                 }
             }
 
@@ -793,22 +813,34 @@ struct ActivityDetailView: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
 
-                if isEditing {
-                    TextField("Optional notes", text: $editedNotes, axis: .vertical)
-                        .lineLimit(2 ... 4)
-                        .padding()
-                        .background(Color.gray.opacity(0.3))
-                        .cornerRadius(8)
-                } else if let notes = currentActivity.notes, !notes.isEmpty {
+                if let notes = currentActivity.notes, !notes.isEmpty {
                     Text(notes)
                         .font(.body)
                         .foregroundColor(.primary)
-                } else if !isEditing {
+                } else {
                     Text("No notes")
                         .font(.body)
                         .foregroundColor(.secondary)
                 }
             }
+        }
+    }
+
+    private var editingQuantityRow: some View {
+        NavigationLink {
+            CrownValueEditor(
+                title: "Quantity",
+                value: $editedQuantity,
+                scale: .quantity,
+                primaryText: { quantityText($0) },
+                spokenValue: { quantityText($0) }
+            )
+        } label: {
+            ValueSummaryRow(
+                title: "Quantity",
+                systemImage: "number",
+                value: quantityText(editedQuantity)
+            )
         }
     }
 
@@ -820,65 +852,27 @@ struct ActivityDetailView: View {
         return number
     }
 
+    private var showsLocationControls: Bool {
+        activityType?.hasLocation == true || (currentActivity.latitude != nil && currentActivity.longitude != nil)
+    }
+
     @ViewBuilder
     private var locationSection: some View {
-        // Only show if activity type supports location OR if there's already a location
-        if activityType?.hasLocation == true || (currentActivity.latitude != nil && currentActivity.longitude != nil) {
+        if showsLocationControls {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Location", systemImage: "location")
                     .font(.caption)
                     .foregroundColor(.secondary)
 
-                // In edit mode, allow capturing new location
-                if isEditing,
-                   activityType?.hasLocation == true || (currentActivity.latitude != nil && currentActivity.longitude != nil)
-                {
-                    Toggle(isOn: $captureNewLocation) {
-                        Text("Update Location")
-                            .font(.body)
-                    }
-                    .onChange(of: captureNewLocation) { _, enabled in
-                        if enabled {
-                            locationManager.requestLocation()
-                        }
-                    }
-
-                    if captureNewLocation {
-                        if locationManager.location != nil {
-                            Text("📍 New location captured")
-                                .font(.caption)
-                                .foregroundColor(.green)
-                        } else if locationManager.isUpdating {
-                            HStack {
-                                ProgressView()
-                                    .scaleEffect(0.8)
-                                Text("Getting location...")
-                                    .font(.caption)
-                            }
-                        } else if locationManager.authorizationStatus == .denied {
-                            Text("Location access denied")
-                                .font(.caption)
-                                .foregroundColor(.red)
-                        } else {
-                            Text("Waiting for location...")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                }
-
-                // Display current or existing location
-                if let latitude = (captureNewLocation ? locationManager.location?.coordinate.latitude : currentActivity.latitude),
-                   let longitude = (captureNewLocation ? locationManager.location?.coordinate.longitude : currentActivity
-                       .longitude)
-                {
+                if let latitude = currentActivity.latitude, let longitude = currentActivity.longitude {
+                    let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
                     Map(initialPosition: .region(
                         MKCoordinateRegion(
-                            center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
+                            center: coordinate,
                             span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
                         )
                     )) {
-                        Marker("", coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude))
+                        Marker("", coordinate: coordinate)
                     }
                     .frame(height: 120)
                     .cornerRadius(8)
@@ -886,12 +880,48 @@ struct ActivityDetailView: View {
                     Text("Lat: \(String(format: "%.6f", latitude)), Lon: \(String(format: "%.6f", longitude))")
                         .font(.caption2)
                         .foregroundColor(.secondary)
-                } else if !isEditing, currentActivity.latitude == nil {
+                } else {
                     Text("No location recorded")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
             }
+        }
+    }
+
+    /// Edit-mode location rows. The map preview is read-only only; on a small watch it would
+    /// fill the form.
+    @ViewBuilder
+    private var editingLocationRows: some View {
+        Toggle(isOn: $captureNewLocation) {
+            Label("Update Location", systemImage: "location")
+        }
+        .onChange(of: captureNewLocation) { _, enabled in
+            if enabled {
+                locationManager.requestLocation()
+            }
+        }
+
+        if captureNewLocation {
+            Group {
+                if locationManager.location != nil {
+                    Text("📍 New location captured")
+                        .foregroundColor(.green)
+                } else if locationManager.isUpdating {
+                    HStack {
+                        ProgressView()
+                            .scaleEffect(0.8)
+                        Text("Getting location...")
+                    }
+                } else if locationManager.authorizationStatus == .denied {
+                    Text("Location access denied")
+                        .foregroundColor(.red)
+                } else {
+                    Text("Waiting for location...")
+                        .foregroundColor(.secondary)
+                }
+            }
+            .font(.caption)
         }
     }
 }
