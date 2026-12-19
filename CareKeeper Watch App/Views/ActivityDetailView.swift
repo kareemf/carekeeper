@@ -505,8 +505,7 @@ struct ActivityDetailView: View {
                 editingReminderRows
             }
 
-            TextField("Optional notes", text: $editedNotes, axis: .vertical)
-                .lineLimit(2 ... 4)
+            NotesRow(text: $editedNotes)
         }
     }
 

@@ -386,6 +386,30 @@ struct ValueSummaryRow: View {
     }
 }
 
+// MARK: - Notes row
+
+/// Notes field for the Track and Activity Detail forms, titled like `ValueSummaryRow` so the
+/// row still says what it is once the placeholder is replaced by text.
+struct NotesRow: View {
+    @Binding var text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Label("Notes", systemImage: "note.text")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+
+            // Plain style insets the input well within the row, instead of running it into
+            // the row's edges below the title.
+            TextField("Optional", text: $text, axis: .vertical)
+                .textFieldStyle(.plain)
+                .lineLimit(2 ... 4)
+                .accessibilityLabel("Notes")
+        }
+    }
+}
+
 private struct CrownValueEditorPreviewHost: View {
     @State private var minutes: Double = 15
 

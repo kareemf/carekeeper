@@ -43,8 +43,7 @@ struct TrackActivityView: View {
 
             reminderRows
 
-            TextField("Optional notes", text: $notes, axis: .vertical)
-                .lineLimit(2 ... 4)
+            NotesRow(text: $notes)
         }
         .navigationTitle(activityTypeSnapshot.name)
         .navigationBarTitleDisplayMode(.inline)

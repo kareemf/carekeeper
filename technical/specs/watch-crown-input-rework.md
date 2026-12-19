@@ -163,7 +163,12 @@ are combined, with the hint "Opens an editor".
   0.
 - **Reminder** keeps its toggle. When on, a "Remind me" row appears with the due time.
   It defaults to 5 minutes, as before.
-- **Location** and **Notes** stay inline and unchanged.
+- **Location** stays inline and unchanged.
+- **Notes** is a `NotesRow` (in `CrownValueEditor.swift`, shared with Activity Detail): a
+  "Notes" caption with the `note.text` symbol, like `ValueSummaryRow`'s title, above a
+  plain-style text field with the placeholder "Optional". The caption keeps the row
+  identifiable once text replaces the placeholder. The whole row, caption included, opens
+  text input.
 - All `@FocusState` properties and the one-shot focus in `onChange` are removed.
 
 ### Activity Detail edit mode (`ActivityDetailView.swift`)
@@ -180,7 +185,7 @@ are combined, with the hint "Opens an editor".
 - Edit mode is a watch `List`, like Track, so rows get native platters instead of the
   capsule button style a `NavigationLink` gets inside a `ScrollView` (which clipped
   multi-line rows). Row order matches Track: Quantity, Time, Update Location, Reminder,
-  Remind me, Notes. Save and Cancel stay in the toolbar.
+  Remind me, Notes (the shared `NotesRow`). Save and Cancel stay in the toolbar.
 - Edit mode drops the large icon and name header. The sync badge stays as a compact pill;
   the failure message and Retry button show only in read-only mode.
 - In edit mode, location is an "Update Location" toggle with a status line. The map
