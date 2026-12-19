@@ -190,6 +190,10 @@
 		FB7D487A9C010985940C6607 /* WatchCacheService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF447B47F331C1AC5E93FB9 /* WatchCacheService.swift */; };
 		FC9F2E98797052CCFF8C372C /* CloudKitParentReferenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7756395CF2C63DC54F3BDEC2 /* CloudKitParentReferenceService.swift */; };
 		FFFDDD04EDFB5DB16FA47723 /* Snapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7775B2FAAD7AFC371698ED /* Snapshots.swift */; };
+		9EE63419F7F455E51F3A6228 /* CrownValueScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E7B5CAC3E43A72DAF4F570 /* CrownValueScale.swift */; };
+		BBA04CF66AE34D4D0C0F7679 /* CrownValueScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E7B5CAC3E43A72DAF4F570 /* CrownValueScale.swift */; };
+		C5EC92F985B885510975A1CA /* CrownValueScaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6CF8F409590748D85AAE65A /* CrownValueScaleTests.swift */; };
+		126ACB8CACF50C6EFEFFA553 /* CrownValueEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 163A1E10F9389BC1C6A53191 /* CrownValueEditor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -383,6 +387,9 @@
 		FF35B00333E669D852B2B9BF /* CareKeeper Watch App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "CareKeeper Watch App.entitlements"; sourceTree = "<group>"; };
 		FFC4150639AD6E23B5DF5856 /* WatchDataProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDataProviderTests.swift; sourceTree = "<group>"; };
 		FFF8AB3750E092280F6B93E1 /* CareKeeperWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareKeeperWatchApp.swift; sourceTree = "<group>"; };
+		28E7B5CAC3E43A72DAF4F570 /* CrownValueScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueScale.swift; sourceTree = "<group>"; };
+		F6CF8F409590748D85AAE65A /* CrownValueScaleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueScaleTests.swift; sourceTree = "<group>"; };
+		163A1E10F9389BC1C6A53191 /* CrownValueEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueEditor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -416,6 +423,7 @@
 		155787F01B7FE1B61FA4205B /* CareKeeperTests */ = {
 			isa = PBXGroup;
 			children = (
+				F6CF8F409590748D85AAE65A /* CrownValueScaleTests.swift */,
 				FCB952CA505A1C8479385621 /* ActivityListPaginationTests.swift */,
 				D283FCFD5C9A7F7537A4A68D /* ActivityReminderMetadataTests.swift */,
 				B9427CFA7993E809BA9C6AD5 /* ActivityTests.swift */,
@@ -581,6 +589,7 @@
 		7472EFCCE75EDA2301426A37 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				163A1E10F9389BC1C6A53191 /* CrownValueEditor.swift */,
 				006FB7D6F3CF5C1F82A959E6 /* ActivityDetailView.swift */,
 				73D3B0237A1629CAD6628A7E /* ActivityListView.swift */,
 				0D16A365A7CB69E3FF4A955A /* CareeDetailView.swift */,
@@ -622,6 +631,7 @@
 		7F04FD3E78B565F183C42763 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				28E7B5CAC3E43A72DAF4F570 /* CrownValueScale.swift */,
 				61F64CE817504B5554861754 /* ReminderDateValidator.swift */,
 			);
 			path = Utilities;
@@ -1012,6 +1022,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9EE63419F7F455E51F3A6228 /* CrownValueScale.swift in Sources */,
 				A58BFCB99F970A51DD79561D /* Activity.swift in Sources */,
 				EAF7DBB5B30AB1C88A5AD9A7 /* ActivityDetailView.swift in Sources */,
 				5E7D0910C4FC03C5B1FE2FDD /* ActivityListView.swift in Sources */,
@@ -1106,6 +1117,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C5EC92F985B885510975A1CA /* CrownValueScaleTests.swift in Sources */,
 				BB58354CD68A976EC43C11CC /* Activity.swift in Sources */,
 				13458D96A7E42E1DFAC05DAB /* ActivityListPaginationTests.swift in Sources */,
 				0E094394EBA19757C3A07A3B /* ActivityReminderMetadata.swift in Sources */,
@@ -1155,6 +1167,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				126ACB8CACF50C6EFEFFA553 /* CrownValueEditor.swift in Sources */,
+				BBA04CF66AE34D4D0C0F7679 /* CrownValueScale.swift in Sources */,
 				1358B9D3286B3C8C31AF2D1A /* Activity.swift in Sources */,
 				55BFB4F90A35463A9C34B7A2 /* ActivityDetailView.swift in Sources */,
 				A1074D868C422C77494D523B /* ActivityListView.swift in Sources */,
@@ -1259,7 +1273,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 8C7EB23ZZP;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1477,7 +1491,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 8C7EB23ZZP;
 				ENABLE_NS_ASSERTIONS = NO;

@@ -57,6 +57,7 @@ Reminders remain *personal* (local EventKit/UNNotification stores only). CloudKi
 - Add “Remind me” toggle (watch style).
 - When enabled:
   - Show `minutes from now` crown-controlled picker (0–240 min). Default 5 min.
+  - _Superseded by `watch-crown-input-rework.md`: a "Remind me" row opens `CrownValueEditor` with presets and stepped crown detents; no upper limit (crown travel ends at 365 days)._
   - For editing, convert existing due date to minutes-from-now (if due date already passed, display 0 and a note).
 - Same permission/confirmation flow as iOS; request EventKit access when first toggled.
 
