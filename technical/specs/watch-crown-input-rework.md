@@ -238,7 +238,8 @@ are combined, with the hint "Opens an editor".
 - [x] Build number bump for TestFlight (5)
 - [x] Compile and unit tests in Xcode (see Handover)
 - [x] Manual verification in the 40 mm simulator (see Local session results)
-- [ ] Manual verification on device
+- [x] Manual verification on device: create and edit flows (2026-12-20). VoiceOver,
+  Differentiate Without Color and Reduce Motion are not recorded as checked.
 - [ ] Re-capture watch screenshots in `docs/screenshots/`
 
 ## Handover for a local session
