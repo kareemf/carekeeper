@@ -590,6 +590,10 @@ class CloudKitDataService: ObservableObject {
             logger.info("✅ ActivityType updated: \(activityType.id)")
             syncStatus = .synced
 
+        } catch where CancellationErrors.isCancellation(error) {
+            // A newer save replaced this one (e.g. another reorder drag); it sets the status.
+            logger.info("ActivityType update cancelled: \(activityType.id)")
+            throw error
         } catch {
             logger.error("❌ Failed to update ActivityType: \(error.localizedDescription)")
             syncStatus = .failed(error)
