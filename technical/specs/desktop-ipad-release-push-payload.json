@@ -1,0 +1,11 @@
+{
+  "aps": {
+    "alert": {
+      "title": "Shared activity (test)",
+      "body": "Tap to open the activity"
+    },
+    "sound": "default"
+  },
+  "activityID": "REPLACE-WITH-ACTIVITY-UUID",
+  "careeID": "REPLACE-WITH-CAREE-UUID"
+}

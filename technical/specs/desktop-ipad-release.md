@@ -560,15 +560,39 @@ these on its own.
     identical results and pixel-identical screens before and after the change. Existing UI
     tests: same 2 pass / 24 fail before and after (see Follow-up Findings). Reordering was
     not exercised here; it is rebuilt in the personal-order tasks.
-- [ ] Navigate on a tap: Carees tab, caree detail, then the activity sheet once the
+- [x] Navigate on a tap: Carees tab, caree detail, then the activity sheet once the
       activity is confirmed in the cache; handle a missing activity and an open sheet
   - branch: `impl/deep-link-navigation`
-  - status: `claimed`
+  - status: `complete`
+  - result: ContentView selects the Carees tab; CareeListView takes the target once the
+    cache exists, dismisses anything presented (new PresentedSheetDismisser), sets the
+    path to the caree, and presents ActivityDetailView only once the new
+    DeepLinkActivityResolver confirms the activity is cached (one shared/owned refresh,
+    then stay on the caree). 8 new unit tests (6 resolver, 2 router); 145/145
+    CareKeeperTests pass; lint clean. On an iPhone 16 Pro simulator with a seeded cache,
+    xcrun simctl push and a scripted banner tap passed all five cases: foreground;
+    background with Track Activity open on the same caree; background with Add Caree open;
+    not running (cold launch); activity missing (stays on caree detail). Sheets dismissed
+    this way re-open normally afterwards, so no stale isPresented state was found. The
+    task 2 navigation walk still matches. Not checked: real CloudKit data, a real
+    shared-activity push, or a device.
 - [ ] **(person)** Verify with `xcrun simctl push` on an iCloud-signed-in simulator (app
       in the foreground, in the background, not running) and on a device with a real
       shared-activity notification; record results here
+  - prepared: payload template `technical/specs/desktop-ipad-release-push-payload.json`.
+    Fill in a real `activityID` and `careeID` (both are in the activity's CloudKit record,
+    `CD_id` and the parent caree's `CD_id`), then with the app on a signed-in simulator,
+    notifications allowed (bell button on a caree's detail), run
+    `xcrun simctl push <device-id> com.kareemf.CareKeeper desktop-ipad-release-push-payload.json`
+    in each state: foreground (on the Carees list), background (press Home; also once
+    with Track Activity open), and not running (swipe the app away). Tap the banner each
+    time. Expected: Carees tab, the caree's detail, then the activity sheet. With an
+    unknown `activityID`: the caree's detail, no sheet. On a device, have a second
+    account log an activity on a shared caree and tap the real notification.
 - [ ] Fix activity type reorder saving: a cancelled save is not an error, and leaving
       the screen does not abandon a save
+  - branch: `impl/activity-type-reorder-save`
+  - status: `claimed`
 - [ ] Add `CareeOrderService` in `Shared/Services`: the personal order as a list of caree
       IDs, cached locally and synced to `CD_UserSettings/careeOrder`, with the ordering
       and move rules as unit-tested pure functions
