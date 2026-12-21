@@ -695,6 +695,11 @@ these on its own.
     (needs iCloud) and EventKit deletion. Owner check, build 7: create an activity with a
     reminder, Edit, switch Set Reminder off, Remove, Save; the reminder is gone from the
     Reminders app and the activity shows no bell.
+- [ ] Fix reordering activity types on a shared caree: the save calls the owned-only
+      `CloudKitDataService.updateActivityType(…isShared:)`, which refuses shared records
+      (Follow-up Findings; found while fixing reorder saving)
+  - branch: `impl/shared-activity-type-reorder`
+  - status: `claimed`
 
 ### Phase 1: Safety net
 
