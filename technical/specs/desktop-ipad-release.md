@@ -368,6 +368,10 @@ Each of these is believed true but must be confirmed in the first Catalyst build
   Store Connect. If so, it must be switched off when the Catalyst version goes live.
 - Mixing a path-based caree list with destination-based links deeper in the stack pops
   cleanly when the path is replaced (Phase 0).
+  - **Answered (iPhone 16 Pro simulator, seeded cache):** yes. With Alpha > View All
+    (Activities, a destination-based push) open, a notification tap for Charlie replaced
+    the stack: Charlie's detail with the Meds sheet, Alpha and Activities gone, and Back
+    from Charlie returned to the Carees list.
 
 ### Existing reorder bugs (iPhone today)
 
@@ -635,12 +639,42 @@ these on its own.
     the order stored in app group defaults. With no personal order the task 2 navigation
     walk is pixel-identical to before. CloudKit write and cross-device sync not exercised
     (no signed-in simulator): see the person task.
-- [ ] Apply the personal order on the watch in `WatchDataProvider.loadCarees`, with an
+- [x] Apply the personal order on the watch in `WatchDataProvider.loadCarees`, with an
       injectable order source and tests
   - branch: `impl/personal-order-watch`
-  - status: `claimed`
+  - status: `complete`
+  - result: WatchDataProvider takes an optional careeOrder (default
+    CareeOrderService.shared); loadCarees orders the merged carees with
+    CareeOrdering.ordered before publishing and saving them to the watch cache, and after
+    the display-name fetch refreshes the order and re-applies it if it changed. No other
+    watch file changed. 6 new WatchDataProviderCareeOrderTests drive loadCarees through
+    MockSelectiveCloudKitService (now able to return carees): order applied, none set,
+    unknown IDs never drop a caree, fetched order applied, fetch failure keeps last order,
+    cache saved in order; with the ordering removed, 4 of them fail. 192/192
+    CareKeeperTests pass; the watch app target builds; lint clean. Not run on a watch
+    simulator: without iCloud, loadCarees fails before ordering and the watch shows its
+    cache as stored, so a simulator could not exercise this path. Paired-watch check is
+    the person task below.
 - [ ] **(person)** Verify personal order: two devices on one account, a paired watch, a
       second account sharing a caree, and the `CD_UserSettings` schema in Production
+  - prepared: checklist. Install this build on two devices signed in to the same iCloud
+    account (A1, A2), with the watch paired to A1, and a third device on a second
+    account (B) that shares a caree with A.
+    1. On A1, drag a shared caree above an owned one, and drag two owned carees. No alert
+       appears and the sync indicator does not turn red.
+    2. On A2, pull to refresh the Carees list: it shows A1's order.
+    3. On the watch, pull to refresh the caree list: same order. Force-quit and reopen the
+       watch app: the order is still there before the network load finishes.
+    4. On B, the shared caree's position and B's whole list are unchanged.
+    5. On A1, reorder, then open a caree immediately; relaunch: the order held.
+    6. Delete a caree on A1 (or leave a share): the remaining order is unchanged.
+    7. CloudKit Dashboard, Production, schema: record type `CD_UserSettings` has a String
+       field `CD_value`. In the private database (A's account), the zone
+       `CloudKitConfig.zoneName` holds a record `CD_UserSettings/careeOrder` whose
+       `CD_value` is a JSON array of caree UUIDs.
+    8. Activity types (task above): on A1, drag activity types several times quickly and
+       tap Back at once: no "Failed to update activity type order" alert, sync indicator
+       not red, final order present after a refresh.
 
 ### Phase 1: Safety net
 
