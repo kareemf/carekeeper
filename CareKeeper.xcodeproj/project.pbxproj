@@ -23,6 +23,7 @@
 		148708C2BF6AC204AC3499B4 /* CloudKitUserIdentityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463CCDB1E2153D7D791165DC /* CloudKitUserIdentityService.swift */; };
 		160B2638A4473314114B5C65 /* UserNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 831C541FA572C54096F3E1A6 /* UserNotificationService.swift */; };
 		17EE37032024753779440F19 /* ReminderPermissionError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DB80B4F46A04B3C923063E /* ReminderPermissionError.swift */; };
+		1894FEAF53BF45B60B226490 /* ActivityTypeOrderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06CF339ABEC74640F8C426EA /* ActivityTypeOrderService.swift */; };
 		1ACD811C263D77D505DDC1D9 /* CareKeeper Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 68B7201C1844B1CB5EC45EC4 /* CareKeeper Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1C0E457B40BBC2B9005D2F3E /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96578314089DB5262D6BF105 /* SceneDelegate.swift */; };
 		1E432DEBA851536DF04C61DC /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20DD095EA2B1632E9081E95 /* HelpView.swift */; };
@@ -80,6 +81,7 @@
 		5496538281D32FE8FDA586C2 /* ReminderToggleAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A17CE075B1FC7D43A1F8661 /* ReminderToggleAction.swift */; };
 		54F55ABD141F4A6D4A7678E3 /* ActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74AAF2CA7657295C86F2D04 /* ActivityType.swift */; };
 		55BFB4F90A35463A9C34B7A2 /* ActivityDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 006FB7D6F3CF5C1F82A959E6 /* ActivityDetailView.swift */; };
+		56930EC2358572CD0A0475E8 /* ActivityTypeOrderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06CF339ABEC74640F8C426EA /* ActivityTypeOrderService.swift */; };
 		57849405473B53085A036999 /* SyncStatusIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D048976DFEF3092C2BD1B19 /* SyncStatusIndicator.swift */; };
 		57E864317447980A13525B8E /* ReminderPermissionError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DB80B4F46A04B3C923063E /* ReminderPermissionError.swift */; };
 		5CDF7913C58C1F8D57700B4D /* MemoryMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0CB17473EB4DF0846409CC /* MemoryMonitor.swift */; };
@@ -145,6 +147,7 @@
 		B0DE11638602B0D68F47A647 /* MemoryMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0CB17473EB4DF0846409CC /* MemoryMonitor.swift */; };
 		B15ADBDF1A6B9648ADC050A5 /* UserNotificationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4B286401A6A22BB4AED15B7 /* UserNotificationPreferences.swift */; };
 		B1666EB3F661492D8DD89D67 /* Config.default.plist in Resources */ = {isa = PBXBuildFile; fileRef = B6182A16262A89EDA6C4D5BB /* Config.default.plist */; };
+		B33C9A9728760B2978DD14DC /* ActivityTypeOrderServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660ADAE1E88FE358F29E63FB /* ActivityTypeOrderServiceTests.swift */; };
 		B434F72150BE739E646A3BF3 /* ReminderDateValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0DD98F406B70AB77752F4BC /* ReminderDateValidatorTests.swift */; };
 		B5006A5BB5364BB6C913F338 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE48EB682E50DF9AB2518345 /* LocationManager.swift */; };
 		B6059EA0110A8ED4F885AC6A /* ReminderSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DFCCEC6CA0F87A004C26762 /* ReminderSource.swift */; };
@@ -164,6 +167,7 @@
 		C9C32C228668877A98E7F501 /* CareeImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 909E249A28330C66DACA9391 /* CareeImportService.swift */; };
 		C9E1E362699ACB7AB49C65D8 /* CareeExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7D36821368CA28F045AC5E /* CareeExportService.swift */; };
 		CA4AA98B2955FFABE11480C4 /* CareKeeperWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3F6079C2D611AE02903EA9 /* CareKeeperWidgetBundle.swift */; };
+		CC1168F1FFEA1B24E03690EC /* ActivityTypeOrderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06CF339ABEC74640F8C426EA /* ActivityTypeOrderService.swift */; };
 		CED24E674684BA64A62C5DD8 /* CancellationErrorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CAABF0E406B89019076ABF7 /* CancellationErrorsTests.swift */; };
 		D1D6E164F1F662FBFC78FE84 /* CloudKitSyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68AF7DA3BF1B49A663BF7F2 /* CloudKitSyncStatusView.swift */; };
 		D3DB6ABF7170CD31365E7C0C /* Caree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64492941EF7F5D103F0861FA /* Caree.swift */; };
@@ -293,6 +297,7 @@
 		006FB7D6F3CF5C1F82A959E6 /* ActivityDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityDetailView.swift; sourceTree = "<group>"; };
 		01BCEBD704F9701E5F4440BD /* WatchDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDataProvider.swift; sourceTree = "<group>"; };
 		054BD6209D8813C92EC12F97 /* SnapshotCodableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotCodableTests.swift; sourceTree = "<group>"; };
+		06CF339ABEC74640F8C426EA /* ActivityTypeOrderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeOrderService.swift; sourceTree = "<group>"; };
 		0A609C8698F0EC74D2BF3823 /* TrackActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackActivityView.swift; sourceTree = "<group>"; };
 		0AB799BD4D39BD6CEAB99CBC /* TrackActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackActivityView.swift; sourceTree = "<group>"; };
 		0CB209BD2ADE4A9C3D368B51 /* ReminderToggleActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderToggleActionTests.swift; sourceTree = "<group>"; };
@@ -338,6 +343,7 @@
 		61F64CE817504B5554861754 /* ReminderDateValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderDateValidator.swift; sourceTree = "<group>"; };
 		63A64F944DF0ED2602D80339 /* CloudKitSharedRecordsServiceZoneNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitSharedRecordsServiceZoneNotificationTests.swift; sourceTree = "<group>"; };
 		64492941EF7F5D103F0861FA /* Caree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Caree.swift; sourceTree = "<group>"; };
+		660ADAE1E88FE358F29E63FB /* ActivityTypeOrderServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeOrderServiceTests.swift; sourceTree = "<group>"; };
 		678952FF260BAEEF68CB2491 /* CareKeeper Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "CareKeeper Widget.entitlements"; sourceTree = "<group>"; };
 		68B7201C1844B1CB5EC45EC4 /* CareKeeper Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "CareKeeper Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6C7AE71421DB6C12F41C8E07 /* CaregiverDisplayNameService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaregiverDisplayNameService.swift; sourceTree = "<group>"; };
@@ -462,6 +468,7 @@
 				D283FCFD5C9A7F7537A4A68D /* ActivityReminderMetadataTests.swift */,
 				B9427CFA7993E809BA9C6AD5 /* ActivityTests.swift */,
 				D223C2ACF72D9E8172A46E25 /* ActivityTypeOrderSaverTests.swift */,
+				660ADAE1E88FE358F29E63FB /* ActivityTypeOrderServiceTests.swift */,
 				F7FC66039C53C043A170CDEB /* ActivityTypeTests.swift */,
 				2CAABF0E406B89019076ABF7 /* CancellationErrorsTests.swift */,
 				B5259BBD28E45A52AFA48ECA /* CareeOrderingTests.swift */,
@@ -563,6 +570,7 @@
 			isa = PBXGroup;
 			children = (
 				106ED8FB62F241B81C96AE81 /* ActivityReminderMetadataStore.swift */,
+				06CF339ABEC74640F8C426EA /* ActivityTypeOrderService.swift */,
 				DC3C92BA7C6FAC2EA172D01D /* AppError.swift */,
 				9848D72C9BBFC2CAB5E6D661 /* AppLogger.swift */,
 				1B27CB3E7A98B6DAB9566662 /* CareeOrderService.swift */,
@@ -1081,6 +1089,7 @@
 				88AADE3324C37848C70CE9CB /* ActivityTypeEditView.swift in Sources */,
 				EA293094D4ABC52691EAE9FA /* ActivityTypeIconView.swift in Sources */,
 				0160CB3BC2DD02B57E21CF7B /* ActivityTypeOrderSaver.swift in Sources */,
+				1894FEAF53BF45B60B226490 /* ActivityTypeOrderService.swift in Sources */,
 				954AF1830552A69BBBBF3E75 /* ActivityTypeRowView.swift in Sources */,
 				B8A32EC2156D4341717BC8C1 /* AppDelegate.swift in Sources */,
 				DBDD85CBA40365FD7B1059C7 /* AppError.swift in Sources */,
@@ -1181,6 +1190,8 @@
 				406E8C951037236B6E9AE368 /* ActivityTests.swift in Sources */,
 				30EDBCDDE1471F92D6A2F9CA /* ActivityType.swift in Sources */,
 				30828FB120657A31A3212AE8 /* ActivityTypeOrderSaverTests.swift in Sources */,
+				CC1168F1FFEA1B24E03690EC /* ActivityTypeOrderService.swift in Sources */,
+				B33C9A9728760B2978DD14DC /* ActivityTypeOrderServiceTests.swift in Sources */,
 				5F70ED238471FE040C9B3326 /* ActivityTypeTests.swift in Sources */,
 				BEFD99EB7C2AAF4B3A7C2256 /* AppError.swift in Sources */,
 				D86A279265360BB283D27941 /* AppLogger.swift in Sources */,
@@ -1240,6 +1251,7 @@
 				77FB28373A76809806323253 /* ActivityReminderMetadataStore.swift in Sources */,
 				BFD29868C4BDA100D939500F /* ActivityType.swift in Sources */,
 				3CC581D13CB1611883D3DE02 /* ActivityTypeIconView.swift in Sources */,
+				56930EC2358572CD0A0475E8 /* ActivityTypeOrderService.swift in Sources */,
 				A075FF98205DF5BB853754BC /* AppError.swift in Sources */,
 				6F95815EDCF4B9D698826816 /* AppLogger.swift in Sources */,
 				A7E024A5B00557BC8A73D316 /* CareKeeperWatchApp.swift in Sources */,
