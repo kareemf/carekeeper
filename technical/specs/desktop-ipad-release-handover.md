@@ -54,10 +54,11 @@ commands), then hand them to the owner. Never tick one yourself.
 ## Rules, and why
 
 - **Do not change files under `CareKeeper Watch App/`, `CareKeeper/watchOS/` or
-  `CareKeeper Widget/`.** They are the watch app and its widget, and nothing in this spec
-  needs them touched.
+  `CareKeeper Widget/`**, with one exception the spec names: applying the personal caree
+  order in `WatchDataProvider.loadCarees`. Keep that change as small as the spec
+  describes. The watch is in daily use and cannot be tested in CI.
 - **Do not change existing code under `CareKeeper/Shared/`.** It compiles into the watch
-  app. The single exception is adding the new `DeepLinkRouter` file.
+  app. The exceptions are two new files, `DeepLinkRouter` and `CareeOrderService`.
 - **Do not change the CloudKit schema**: no new record types or fields. (The personal
   caree order is a new record of an existing type, which is allowed.) The watch and the
   phone depend on the existing fields exactly as they are, and a deployed schema cannot
@@ -106,8 +107,8 @@ Do not push, merge to the default branch, or open a pull request unless the owne
 
 - The baseline build or tests are not green.
 - The spec contradicts what the compiler or the running app shows.
-- A task cannot be done without touching the watch, existing `Shared/` code, or the
-  CloudKit schema.
+- A task cannot be done without touching the watch beyond the one named exception,
+  existing `Shared/` code, or the CloudKit schema.
 - A fix for one of the "Expected trouble" items would change how something is presented
   on iPhone.
 - You have reached the end of a phase.

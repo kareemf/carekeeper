@@ -50,7 +50,7 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 
 | Phase | Effort | Result |
 |---|---|---|
-| 0. iPhone fixes | 4–6 days | Notification taps open the activity; personal caree order |
+| 0. iPhone fixes | 5–7 days | Notification taps open the activity; personal caree order |
 | 1. Safety net | 1–2 days | Baseline and CI coverage before any layout change |
 | 2. Adaptive layout | 1–2 weeks | A real iPad app; the base for the Mac app |
 | 3. Mac Catalyst | 1–2 weeks | Mac app in TestFlight, then the Mac App Store |
@@ -62,8 +62,7 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
    was running, in the background, or not running. This ships on its own, ahead of the
    rest.
 2. A user can reorder any caree, owned or shared, in one list. The order follows them
-   across their own iPhone, iPad and Mac, and no other user's list changes. (The watch
-   keeps its current ordering for now.)
+   across their own iPhone, iPad, Mac and Apple Watch, and no other user's list changes.
 3. A Mac app ships from the existing iOS target with the same bundle ID, and reads and
    writes the same owned and shared carees as the phone.
 4. On iPad and Mac the app opens in a sidebar layout: carees on the left, the selected
@@ -75,8 +74,9 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 7. **iPhone:** apart from the Phase 0 fixes, what the user sees and can do is
    unchanged. Existing unit and UI tests pass unmodified, and before/after screenshots
    match.
-8. **Watch:** no source file under `CareKeeper Watch App/`, `CareKeeper/watchOS/` or
-   `CareKeeper Widget/` changes, and the iPhone archive still embeds the watch app and
+8. **Watch:** the only watch source change is applying the personal caree order in
+   `WatchDataProvider`. Nothing else under `CareKeeper Watch App/`, `CareKeeper/watchOS/`
+   or `CareKeeper Widget/` changes, and the iPhone archive still embeds the watch app and
    the iOS widget.
 9. No CloudKit schema change.
 10. CI builds and tests on an iPad simulator and builds the Mac Catalyst variant.
@@ -94,9 +94,9 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
   behaviour. iPhone never sets the value, so its path is the code that runs today.
 - **Do not change `CareKeeper/Shared/` semantics.** That folder compiles into the watch
   app. Mac-only code goes in `CareKeeper/iOS/` behind
-  `#if targetEnvironment(macCatalyst)`, or in a new `CareKeeper/iOS/Mac/` folder. The one
-  exception is the new `DeepLinkRouter` file (Phase 0), which adds a type and changes no
-  existing one.
+  `#if targetEnvironment(macCatalyst)`, or in a new `CareKeeper/iOS/Mac/` folder. The
+  exceptions are two **new** files, `DeepLinkRouter` and `CareeOrderService` (Phase 0).
+  They add types and change no existing one. Both must compile for watchOS, so no UIKit.
 - **No CloudKit schema changes.** The watch depends on fields such as `CD_id` and
   `CD_creatorUserRecordID` exactly as they are. No new record types or fields.
 - **Keep Mac build settings out of the iOS build.** Mac entitlements go in their own file,
@@ -397,14 +397,16 @@ It is more than a wrong alert:
 
 Direction for the fix:
 
-- Do not surface cancellation as an error, in the view or in `syncStatus`. Cover both
-  `CancellationError` and CloudKit's operation-cancelled error.
-- Send the full owned order on every save, as `moveActivityTypes` already does for
-  activity types, so a superseded save cannot lose a change.
-- Let a save that is in flight finish when the view disappears; cancel only when a newer
-  drag replaces it.
-- Activity types have the same false alert (`CareeDetailView.swift:398`, `:445`, and the
-  cancel on disappear at `:325`). Fix both in the same task.
+- **Carees:** the personal order below removes this save path. Reordering carees no
+  longer writes one record per caree, so there is nothing to cancel half-way. Delete
+  `persistReorderedCarees` and the caree `reorderTask` once the personal order is in.
+- **Activity types** keep their per-record saves and have the same false alert
+  (`CareeDetailView.swift:398`, `:445`, and the cancel on disappear at `:325`). They
+  already resend every type on each save, so no change is lost. Fix the rest there:
+  - Do not surface cancellation as an error, in the view or in `syncStatus`. Cover both
+    `CancellationError` and CloudKit's operation-cancelled error.
+  - Let a save that is in flight finish when the view disappears; cancel only when a
+    newer drag replaces it.
 
 **Confirmed: dragging a shared caree row misbehaves.** The owner's alert above came from
 dragging a **shared** caree. The intent in the code is that only owned carees reorder
@@ -442,15 +444,20 @@ Store the order the same way, as record `CD_UserSettings/careeOrder`, with `CD_v
 holding a JSON array of caree UUID strings. Same record type, same field, a different
 record name. Private database records are not shared, so other users cannot see it.
 
-- Add a `CareeOrderService` in `CareKeeper/iOS/Services/`, modelled on
-  `CaregiverDisplayNameService`: a local copy in `UserDefaults` for instant launch, and
-  the CloudKit record for the user's other devices.
+- Add a `CareeOrderService` in `CareKeeper/Shared/Services/`, next to
+  `CaregiverDisplayNameService` and modelled on it: a local copy in `UserDefaults` for
+  instant launch, and the CloudKit record for the user's other devices. It sits in
+  `Shared/` because the watch reads it too.
 - Read the record at launch and on every caree refresh, so a reorder made on another
   device shows up. Write on change. Last writer wins; a personal order needs nothing
   more elaborate. Do not let a stale local copy overwrite CloudKit at launch
   (`CaregiverDisplayNameService` guards against exactly this with `isSuppressingSync`).
 - Writing replaces per-caree saves with one small record, so there is no multi-step save
   for a later drag to cancel half-way.
+- **Stop writing `CD_listOrder` when carees are reordered.** With the watch reading the
+  personal order, nothing needs it, and writing it is exactly how one user's reorder
+  reaches others. `moveCarees` no longer touches `caree.listOrder`. The field stays on
+  the record as the default order for carees a user has not placed.
 
 **Ordering rule.** Put this in pure functions with unit tests; none of it needs a view.
 
@@ -471,20 +478,38 @@ record name. Private database records are not shared, so other users cannot see 
 - Deleting by offset (`deleteCarees`, `:402`) already resolves offsets against
   `allCarees`, so it keeps working.
 
-**The watch.** The watch sorts carees by `CD_listOrder` and is not being changed here.
-To keep it following the user's order for their **own** carees, keep writing
-`CD_listOrder` on owned carees: each owned caree's position among the owned carees in
-the personal order. This is the existing save path, so it needs the cancellation fix
-above. Consequences, accepted for now:
+**The watch.** The watch reads the personal order and never writes it; it has no reorder
+UI and gains none.
 
-- On the watch, shared carees still appear after owned ones, in their owner's order.
-  Having the watch read `CD_UserSettings/careeOrder` is deferred with the other watch
-  work.
-- A participant who has **never** reordered still sees a shared caree in its owner's
-  default position, as today. Once they reorder anything, their own order governs.
+- One place changes: `WatchDataProvider.loadCarees` (`WatchDataProvider.swift:103`).
+  After the fetched carees are merged and before `carees = mergedCarees` (`:166`), apply
+  the same ordering function the phone uses. Order them before `cacheService.saveCarees`
+  as well, so a cold start from the cache already shows the personal order.
+- `SelectiveCloudKitService.fetchAllCarees` returns owned carees sorted by `CD_listOrder`
+  followed by shared ones. That is the default order the function falls back to, so the
+  service itself does not change.
+- Fetch the order record where the display name is already fetched, at the end of the
+  same method (`:177`). Use the local copy first; if the fetch fails or the watch is
+  offline, keep the last known order.
+- The ordering function must return every caree it is given. A caree missing from the
+  personal order is placed after the ordered ones, never dropped. Test this directly: a
+  bug here would hide carees on the watch.
+- `WatchDataProvider` takes its collaborators through its initialiser (`:54`). Inject
+  the order source the same way, with a default, so `WatchDataProviderTests` can supply a
+  fixed order without CloudKit.
+- No other watch file changes. The watch views already render `dataProvider.carees` in
+  the order given.
+
+**Known limits, accepted.**
+
+- A device still running an older version of the app keeps sorting by `CD_listOrder`,
+  which no longer changes.
+- Export files carry `listOrder`, not the personal order, so a restored backup comes
+  back in default order.
 
 **Checks that need a person.** Two devices on one iCloud account (a reorder on one
-appears on the other), and a second account sharing a caree (its list does not change).
+appears on the other), a paired watch (it shows the same order after a refresh), and a
+second account sharing a caree (its list does not change).
 Also confirm in the CloudKit Dashboard that `CD_UserSettings` with a string `CD_value` is
 deployed to Production; it should be, since display names shipped with it.
 
@@ -497,6 +522,9 @@ deployed to Production; it should be, since display names shipped with it.
   test that pins the iPhone root (tab bar with Carees and Shared).
 - Every task that touches a file iPhone uses must leave the iPhone code path identical, by
   default argument or default environment value.
+- The watch change is confined to one method and reuses the ordering function the phone
+  uses, which is unit tested. The watch cannot be exercised in CI, so a paired-watch
+  check is a **(person)** task before Phase 0 is called done.
 - After the `project.yml` change, confirm the iPhone archive still contains
   `Watch/CareKeeper Watch App.app` and the widget in `PlugIns/`.
 - CloudKit sharing, push and reminders cannot be tested in a simulator. Phase 3 ends with a
@@ -518,16 +546,17 @@ these on its own.
 - [ ] **(person)** Verify with `xcrun simctl push` on an iCloud-signed-in simulator (app
       in the foreground, in the background, not running) and on a device with a real
       shared-activity notification; record results here
-- [ ] Fix reorder saving for carees and activity types: a cancelled save is not an
-      error, a superseded save loses no change, and leaving the screen does not abandon
-      a save
-- [ ] Add `CareeOrderService`: the personal order as a list of caree IDs, cached locally
-      and synced to `CD_UserSettings/careeOrder`, with the ordering and move rules as
-      unit-tested pure functions
-- [ ] Order the caree list by the personal order and let any row be moved, owned or
-      shared; keep `CD_listOrder` written for owned carees so the watch still follows
-- [ ] **(person)** Verify personal order: two devices on one account, a second account
-      sharing a caree, and the `CD_UserSettings` schema in Production
+- [ ] Fix activity type reorder saving: a cancelled save is not an error, and leaving
+      the screen does not abandon a save
+- [ ] Add `CareeOrderService` in `Shared/Services`: the personal order as a list of caree
+      IDs, cached locally and synced to `CD_UserSettings/careeOrder`, with the ordering
+      and move rules as unit-tested pure functions
+- [ ] Order the iPhone caree list by the personal order and let any row be moved, owned
+      or shared; stop writing `CD_listOrder` on reorder and remove the per-caree save
+- [ ] Apply the personal order on the watch in `WatchDataProvider.loadCarees`, with an
+      injectable order source and tests
+- [ ] **(person)** Verify personal order: two devices on one account, a paired watch, a
+      second account sharing a caree, and the `CD_UserSettings` schema in Production
 
 ### Phase 1: Safety net
 
@@ -611,11 +640,12 @@ Deferred by decision, not forgotten. The watch needs more than the iPhone did:
 - A native macOS (AppKit) target, and a menu bar quick-log, which needs one.
 - Charts, summaries and other analytics. `CLAUDE.md` lists advanced analytics as out of
   scope for the project; a larger screen does not change that.
-- Changing any other iPhone behaviour, or any watch behaviour.
+- Changing any other iPhone behaviour, or any watch behaviour beyond the caree order.
 - Widgets on Mac. The iOS widget is excluded from the Mac build in the first release.
 - CloudKit schema changes, and anything that needs one. The personal order reuses an
   existing record type and field.
-- Having the watch follow the personal order. It keeps sorting by `CD_listOrder`.
+- Reordering carees from the watch. The watch shows the personal order; it does not
+  edit it.
 - Replacing the share-acceptance flow, or how sharing is presented on iPhone.
 - Migrating views from `NavigationView` to `NavigationStack` beyond what a task requires.
 - Raising the deployment target, the Swift language mode, or adopting Swift 6.
