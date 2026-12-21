@@ -10,7 +10,6 @@ struct CareeListView: View {
     @State private var error: Error?
     @State private var deletionProgress: Double = 0.0
     @State private var isDeleting = false
-    @State private var reorderTask: Task<Void, Never>?
     /// Caree IDs pushed onto the stack; a deep link replaces it to open one caree.
     @State private var path: [UUID] = []
     /// Activity opened by a notification tap, presented once confirmed in the cache.
@@ -21,6 +20,8 @@ struct CareeListView: View {
     @EnvironmentObject private var cloudKitService: CloudKitDataService
     @EnvironmentObject private var sharedRecordsService: CloudKitSharedRecordsService
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    /// The user's own order for all carees, owned and shared together.
+    @ObservedObject private var careeOrder = CareeOrderService.shared
 
     /// Cache service from cloudKitService (already initialized at app level)
     private var cacheService: LocalCacheService? {
@@ -170,13 +171,14 @@ struct CareeListView: View {
                 onError: { error = $0 },
                 onDeletionProgress: { isDeleting = $0; deletionProgress = $1 },
                 onImportProgress: { importProgress = $0 },
-                onUpdate: updateAllCarees
+                onUpdate: { updateAllCarees() }
             ))
+            // @Published emits in willSet, so use the emitted order rather than reading it back.
+            .onReceive(careeOrder.$order) { order in
+                updateAllCarees(order: order)
+            }
             .overlay { deletionProgressOverlay }
             .errorAlert($error)
-            .onDisappear {
-                reorderTask?.cancel()
-            }
     }
 
     private var contentView: some View {
@@ -376,12 +378,17 @@ struct CareeListView: View {
         .animation(.easeInOut(duration: 0.3), value: allCarees.map(\.id))
     }
 
-    private func updateAllCarees() {
+    private func updateAllCarees(order: [UUID]? = nil) {
         guard let cacheService else {
             allCarees = []
             return
         }
-        let newCombined = cacheService.myCarees + cacheService.sharedCarees
+        // Personal order first; carees not in it follow in the default order
+        // (owned by listOrder, then shared by listOrder), so a user who never reordered sees today's list.
+        let newCombined = CareeOrdering.ordered(
+            cacheService.myCarees + cacheService.sharedCarees,
+            by: order ?? careeOrder.order
+        )
         // Only assign when the identity + order actually changed
         if !arraysEqualByID(lhs: allCarees, rhs: newCombined) {
             allCarees = newCombined
@@ -397,6 +404,9 @@ struct CareeListView: View {
 
         // Fetch shared carees from CloudKit; this will push results into cache internally
         await sharedRecordsService.fetchSharedCarees()
+
+        // Pick up a reorder made on the user's other devices
+        await careeOrder.refresh()
 
         // Fetch owned carees from CloudKit and update LocalCacheService
         do {
@@ -447,6 +457,7 @@ struct CareeListView: View {
                     Task {
                         do {
                             try await sharedRecordsService.leaveShare(for: caree)
+                            careeOrder.remove([caree.id])
                         } catch {
                             await MainActor.run { self.error = error }
                         }
@@ -461,6 +472,7 @@ struct CareeListView: View {
                     Task {
                         do {
                             try await cloudKitService.deleteCaree(caree, isShared: false)
+                            careeOrder.remove([caree.id])
                         } catch {
                             await MainActor.run { self.error = error }
                         }
@@ -470,37 +482,21 @@ struct CareeListView: View {
         }
     }
     
+    /// Reorders any caree, owned or shared, in the user's personal order. Nothing is written
+    /// to the caree records, so no other user's list changes.
     private func moveCarees(from source: IndexSet, to destination: Int) {
-        // Only allow reordering of my carees (not shared carees)
-        // Shared carees maintain the owner's listOrder
-        guard let cacheService else { return }
-
-        var ownedCarees = cacheService.myCarees
-        let originalIDs = ownedCarees.map(\.id)
-
-        ownedCarees.move(fromOffsets: source, toOffset: destination)
-        let newIDs = ownedCarees.map(\.id)
-
-        guard newIDs != originalIDs else { return }
-
-        var updates: [(caree: Caree, order: Int)] = []
-
-        for (index, caree) in ownedCarees.enumerated() {
-            if caree.listOrder != index {
-                caree.listOrder = index
-                updates.append((caree, index))
-            }
-        }
+        // Offsets index the displayed list, which is exactly what they are applied to.
+        let newOrder = CareeOrdering.personalOrder(
+            afterMoving: source,
+            to: destination,
+            displayed: allCarees.map(\.id),
+            current: careeOrder.order
+        )
 
         withAnimation(.easeInOut(duration: 0.3)) {
-            let sharedCarees = cacheService.sharedCarees
-            allCarees = ownedCarees + sharedCarees
+            allCarees = CareeOrdering.move(allCarees, fromOffsets: source, toOffset: destination)
         }
-
-        reorderTask?.cancel()
-        reorderTask = Task { [updates] in
-            await persistReorderedCarees(updates)
-        }
+        careeOrder.setOrder(newOrder)
     }
 
     // MARK: - Deep links
@@ -626,37 +622,6 @@ struct CareeListView: View {
             if id(of: l) != id(of: r) { return false }
         }
         return true
-    }
-
-    private func persistReorderedCarees(_ updates: [(caree: Caree, order: Int)]) async {
-        guard !updates.isEmpty else { return }
-
-        do {
-            for update in updates {
-                if Task.isCancelled { return }
-                try await cloudKitService.updateCaree(
-                    update.caree,
-                    listOrder: update.order
-                )
-            }
-
-            if Task.isCancelled { return }
-
-            if let cacheService {
-                await cacheService.refreshPublishedProperties()
-            }
-        } catch {
-            await MainActor.run {
-                let template = NSLocalizedString(
-                    "Failed to update caree order. %@",
-                    comment: "Caree reorder failure message"
-                )
-                let message = String(format: template, error.localizedDescription)
-                self.error = AppError.saveFailed(message)
-            }
-
-            await refreshAllCarees()
-        }
     }
 }
 
