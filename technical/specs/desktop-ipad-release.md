@@ -33,8 +33,9 @@ targets and must not regress.
 
 ### Approach
 
-1. **Fix notification taps on iPhone** first. It is a small, self-contained fix for
-   today's users, and it puts in place the routing that the iPad and Mac layout reuses.
+1. **iPhone fixes first.** Make notification taps open the activity, and make caree order
+   personal so any caree can be reordered without affecting other users. Both help
+   today's users, and both put in place pieces the iPad and Mac layout reuses.
 2. **Adaptive layout** for iPad and Mac, built once.
 3. **Mac Catalyst** to ship that same build as a Mac app, under the same bundle ID
    (`com.kareemf.CareKeeper`), so it is one purchase and uses the same CloudKit container
@@ -49,7 +50,7 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 
 | Phase | Effort | Result |
 |---|---|---|
-| 0. iPhone fixes | 2–3 days | Notification taps open the activity; reordering saves |
+| 0. iPhone fixes | 4–6 days | Notification taps open the activity; personal caree order |
 | 1. Safety net | 1–2 days | Baseline and CI coverage before any layout change |
 | 2. Adaptive layout | 1–2 weeks | A real iPad app; the base for the Mac app |
 | 3. Mac Catalyst | 1–2 weeks | Mac app in TestFlight, then the Mac App Store |
@@ -60,22 +61,25 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 1. On iPhone, tapping a shared-activity notification opens that activity, whether the app
    was running, in the background, or not running. This ships on its own, ahead of the
    rest.
-2. A Mac app ships from the existing iOS target with the same bundle ID, and reads and
+2. A user can reorder any caree, owned or shared, in one list. The order follows them
+   across their own iPhone, iPad and Mac, and no other user's list changes. (The watch
+   keeps its current ordering for now.)
+3. A Mac app ships from the existing iOS target with the same bundle ID, and reads and
    writes the same owned and shared carees as the phone.
-3. On iPad and Mac the app opens in a sidebar layout: carees on the left, the selected
+4. On iPad and Mac the app opens in a sidebar layout: carees on the left, the selected
    caree's detail on the right, activity detail in a side panel.
-4. Logging an activity on Mac needs no mouse: a shortcut opens tracking, and ⌘1–9 logs the
+5. Logging an activity on Mac needs no mouse: a shortcut opens tracking, and ⌘1–9 logs the
    matching activity type for the selected caree.
-5. Sharing a caree, accepting a share, push notifications, reminders, import and export
+6. Sharing a caree, accepting a share, push notifications, reminders, import and export
    all work on Mac.
-6. **iPhone:** apart from the Phase 0 fixes, what the user sees and can do is
+7. **iPhone:** apart from the Phase 0 fixes, what the user sees and can do is
    unchanged. Existing unit and UI tests pass unmodified, and before/after screenshots
    match.
-7. **Watch:** no source file under `CareKeeper Watch App/`, `CareKeeper/watchOS/` or
+8. **Watch:** no source file under `CareKeeper Watch App/`, `CareKeeper/watchOS/` or
    `CareKeeper Widget/` changes, and the iPhone archive still embeds the watch app and
    the iOS widget.
-8. No CloudKit schema change.
-9. CI builds and tests on an iPad simulator and builds the Mac Catalyst variant.
+9. No CloudKit schema change.
+10. CI builds and tests on an iPad simulator and builds the Mac Catalyst variant.
 
 ## Scope & Constraints
 
@@ -223,15 +227,15 @@ tap launches the app, because no view exists yet.
   `.mac`. The environment objects, `.task`, alerts and `.modelContainer` chain in
   `CareKeeperApp.swift:168` stays exactly as it is, attached to `RootView`.
 - `SplitRootView` is a two-column `NavigationSplitView`:
-  - **Sidebar:** the same flat caree list the Carees tab shows (owned first, then shared,
-    each row marked by `CareeListRowView`), plus a "Sharing" entry.
+  - **Sidebar:** the same flat caree list the Carees tab shows, in the user's personal
+    order, each row marked by `CareeListRowView`, plus a "Sharing" entry.
   - **Detail:** a `NavigationStack` holding `CareeDetailView(careeID:)` for the selection,
     so its existing pushes ("View All" to `ActivityListView`) keep working.
-- **Do not split the sidebar into "My Carees" and "Shared with Me" sections in this
-  release.** `CareeListView` deletes and reorders by index into the flat combined array
-  (`careeToDelete` offsets at `:25`, `deleteCarees` at `:402`, `moveCarees` at `:457`).
-  Sections give per-section offsets, which would delete or move the wrong caree.
-  Sectioning needs those three paths converted to IDs first; that is a Phase 4 item.
+- **Do not split the sidebar into "My Carees" and "Shared with Me" sections.** The
+  personal order (Phase 0) lets a user interleave owned and shared carees, which sections
+  cannot show. `CareeListView` also deletes and reorders by index into the flat array
+  (`careeToDelete` offsets at `:25`, `deleteCarees` at `:402`, `moveCarees` at `:457`),
+  and per-section offsets would hit the wrong caree.
 - `CareeListView` (722 lines) owns add, delete with progress, reorder, export, import and
   help. Make a mechanical split: keep `CareeListView` as the `NavigationStack` wrapper and
   move its body into a content view that takes an optional selection binding. With no
@@ -416,17 +420,78 @@ dragging a **shared** caree. The intent in the code is that only owned carees re
   re-appended after owned ones, which invites a second drag, and a second drag is what
   cancels the first save.
 
-Direction for the fix, in its own commit:
+The fix is not to block the drag. The owner's requirement is that order is personal: a
+user can reorder **any** caree, owned or shared, and nobody else is affected. See
+"Personal caree order" below.
 
-- Add `.moveDisabled(caree.isShared)` to the row so shared carees cannot be picked up.
-- Make the move itself safe regardless: ignore source offsets at or beyond the owned
-  count, and clamp the destination to the owned count. Put that arithmetic in a small
-  pure function so it can be unit tested without a view.
+### Personal caree order (iPhone, Phase 0)
+
+**Requirement.** Each user orders the whole caree list, owned and shared together, as
+they like. The order follows them across their own devices. It is never visible to, and
+never changes anything for, another user.
+
+**Why today's design cannot do this.** Order lives in `CD_listOrder` on the caree record
+itself. For a shared caree that record belongs to its owner and is seen by every
+participant, so it can only ever hold the owner's order. That is why the code tried to
+limit reordering to owned carees, and why the list is always owned-then-shared.
+
+**Storage: no schema change.** A per-user settings record already exists:
+`CaregiverDisplayNameService` keeps the display name in the user's **private** database
+as record `CD_UserSettings/displayName`, with the value in the string field `CD_value`.
+Store the order the same way, as record `CD_UserSettings/careeOrder`, with `CD_value`
+holding a JSON array of caree UUID strings. Same record type, same field, a different
+record name. Private database records are not shared, so other users cannot see it.
+
+- Add a `CareeOrderService` in `CareKeeper/iOS/Services/`, modelled on
+  `CaregiverDisplayNameService`: a local copy in `UserDefaults` for instant launch, and
+  the CloudKit record for the user's other devices.
+- Read the record at launch and on every caree refresh, so a reorder made on another
+  device shows up. Write on change. Last writer wins; a personal order needs nothing
+  more elaborate. Do not let a stale local copy overwrite CloudKit at launch
+  (`CaregiverDisplayNameService` guards against exactly this with `isSuppressingSync`).
+- Writing replaces per-caree saves with one small record, so there is no multi-step save
+  for a later drag to cancel half-way.
+
+**Ordering rule.** Put this in pure functions with unit tests; none of it needs a view.
+
+- Displayed order = the IDs in the personal order that are currently loaded, in that
+  order, followed by any loaded caree **not** in the personal order, in today's default
+  order (owned by `listOrder`, then shared by `listOrder`).
+- A user who has never reordered therefore sees exactly today's list.
+- A new caree appears at the end until the user moves it.
+- **Never drop an ID just because its caree is not loaded.** Shared carees load after
+  owned ones at launch. If a move saved only the visible IDs, a reorder made during that
+  window would erase every shared caree's position. On a move, keep each unloaded ID
+  anchored after the loaded ID that preceded it. Remove an ID only when the user deletes
+  that caree or leaves that share.
+- `moveCarees` then works on the displayed `allCarees` array directly. Its offsets finally
+  index the array they are applied to, which removes the out-of-range bug. Update
+  `updateAllCarees` (`:363`), which rebuilds the list as owned-then-shared, to apply the
+  same rule.
+- Deleting by offset (`deleteCarees`, `:402`) already resolves offsets against
+  `allCarees`, so it keeps working.
+
+**The watch.** The watch sorts carees by `CD_listOrder` and is not being changed here.
+To keep it following the user's order for their **own** carees, keep writing
+`CD_listOrder` on owned carees: each owned caree's position among the owned carees in
+the personal order. This is the existing save path, so it needs the cancellation fix
+above. Consequences, accepted for now:
+
+- On the watch, shared carees still appear after owned ones, in their owner's order.
+  Having the watch read `CD_UserSettings/careeOrder` is deferred with the other watch
+  work.
+- A participant who has **never** reordered still sees a shared caree in its owner's
+  default position, as today. Once they reorder anything, their own order governs.
+
+**Checks that need a person.** Two devices on one iCloud account (a reorder on one
+appears on the other), and a second account sharing a caree (its list does not change).
+Also confirm in the CloudKit Dashboard that `CD_UserSettings` with a string `CD_value` is
+deployed to Production; it should be, since display names shipped with it.
 
 ### Regression safety
 
-- The Phase 0 fixes (notification taps and reorder saving) are the only intended iPhone
-  behaviour changes. They land before the baseline so that the baseline includes them.
+- The Phase 0 work (notification taps, reorder saving, personal caree order) is the only
+  intended iPhone behaviour change. They land before the baseline so that the baseline includes them.
 - Phase 1 lands before any layout work: baseline screenshots, an iPad CI run, and a UI
   test that pins the iPhone root (tab bar with Carees and Shared).
 - Every task that touches a file iPhone uses must leave the iPhone code path identical, by
@@ -455,8 +520,13 @@ these on its own.
 - [ ] Fix reorder saving for carees and activity types: a cancelled save is not an
       error, a superseded save loses no change, and leaving the screen does not abandon
       a save
-- [ ] Stop shared carees being reordered: `.moveDisabled` on shared rows, and a
-      unit-tested move that ignores out-of-range sources and clamps the drop position
+- [ ] Add `CareeOrderService`: the personal order as a list of caree IDs, cached locally
+      and synced to `CD_UserSettings/careeOrder`, with the ordering and move rules as
+      unit-tested pure functions
+- [ ] Order the caree list by the personal order and let any row be moved, owned or
+      shared; keep `CD_listOrder` written for owned carees so the watch still follows
+- [ ] **(person)** Verify personal order: two devices on one account, a second account
+      sharing a caree, and the `CD_UserSettings` schema in Production
 
 ### Phase 1: Safety net
 
@@ -510,8 +580,6 @@ these on its own.
 
 ### Phase 4: Desktop extras (after the first Mac release)
 
-- [ ] Convert caree delete and reorder from index offsets to IDs, then section the
-      sidebar into "My Carees" and "Shared with Me"
 - [ ] Sortable activity table on wide screens: date, type, quantity, notes, logged by,
       with multi-select delete
 - [ ] Open a caree in its own window (the app already declares
@@ -544,7 +612,9 @@ Deferred by decision, not forgotten. The watch needs more than the iPhone did:
   scope for the project; a larger screen does not change that.
 - Changing any other iPhone behaviour, or any watch behaviour.
 - Widgets on Mac. The iOS widget is excluded from the Mac build in the first release.
-- CloudKit schema changes, and anything that needs one.
+- CloudKit schema changes, and anything that needs one. The personal order reuses an
+  existing record type and field.
+- Having the watch follow the personal order. It keeps sorting by `CD_listOrder`.
 - Replacing the share-acceptance flow, or how sharing is presented on iPhone.
 - Migrating views from `NavigationView` to `NavigationStack` beyond what a task requires.
 - Raising the deployment target, the Swift language mode, or adopting Swift 6.

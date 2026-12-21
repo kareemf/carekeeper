@@ -7,8 +7,8 @@ Xcode. Read all of it, then read the spec, before changing anything.
 
 You are implementing `technical/specs/desktop-ipad-release.md`. CareKeeper is an iPhone
 and Apple Watch app for caregivers. The spec adds an iPad layout and a Mac app (through
-Mac Catalyst), and first fixes two bugs on iPhone: tapping a notification does not open
-the activity, and reordering can fail to save.
+Mac Catalyst). Before that it fixes iPhone: tapping a notification does not open the
+activity, reordering can fail to save, and caree order becomes personal to each user.
 
 iPhone and Watch are the products people use today. The owner's main worry is breaking
 them. When a choice trades speed for safety on those two, choose safety.
@@ -37,7 +37,8 @@ right: stop, write down what you found, and ask.
 Work through the phases in order, and the tasks within a phase in order. Each task is one
 commit.
 
-- **Phase 0** (iPhone fixes: notification taps and reorder saving), then stop and report.
+- **Phase 0** (iPhone fixes: notification taps, reorder saving, personal caree order), then
+  stop and report.
 - **Phase 1** (safety net), then stop and report.
 - **Phase 2** (iPad layout), then stop and report.
 - **Phase 3** (Mac Catalyst), then stop and report.
@@ -57,7 +58,8 @@ commands), then hand them to the owner. Never tick one yourself.
   needs them touched.
 - **Do not change existing code under `CareKeeper/Shared/`.** It compiles into the watch
   app. The single exception is adding the new `DeepLinkRouter` file.
-- **Do not change the CloudKit schema**: no new record types or fields. The watch and the
+- **Do not change the CloudKit schema**: no new record types or fields. (The personal
+  caree order is a new record of an existing type, which is allowed.) The watch and the
   phone depend on the existing fields exactly as they are, and a deployed schema cannot
   be changed back.
 - **iPhone must behave as it does today**, apart from the Phase 0 fixes. When a
