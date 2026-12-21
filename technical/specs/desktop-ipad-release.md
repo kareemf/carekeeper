@@ -740,6 +740,8 @@ these on its own.
 - [ ] iPhone: on a shared caree, show the personal order on the caree screen, the Track
       Activity picker and the activity list filter, and save a drag as the personal
       order; owned carees unchanged
+  - branch: `impl/activity-type-order-iphone`
+  - status: `claimed`
   - plan: display goes through a helper gated on `caree.isShared` (owned carees return
     `sortedActivityTypes` untouched); `ActivityTypeOrderSaver` becomes the drag decision
     (shared: personal order, no CloudKit write, no `listOrder` change; owned: today's
