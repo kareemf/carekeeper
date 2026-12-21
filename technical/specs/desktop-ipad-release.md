@@ -762,15 +762,45 @@ these on its own.
     (shared: personal order, no CloudKit write, no `listOrder` change; owned: today's
     owned save), unit tested; the drag indexes the same list the screen shows; the
     personal order refreshes when the caree opens and on pull to refresh.
-- [ ] Watch: apply the personal activity type order for shared carees in
+- [x] Watch: apply the personal activity type order for shared carees in
       `WatchDataProvider` (launch preload, cache load, network load), read only
   - branch: `impl/activity-type-order-watch`
-  - status: `claimed`
+  - status: `complete`
+  - result: `WatchDataProvider` takes `activityTypeOrder` (default `.shared`) and orders a
+    shared caree's types at the launch preload, the cache load and the network load; the
+    cache keeps the owner's order. After a network load it refreshes the personal order
+    and reapplies unless the load was cancelled or the caree's types were cleared. 9 unit
+    tests (5 failed before the change: the ones expecting the order applied), including
+    owned carees never reading the store, the throttled reload, a refresh finishing after
+    `clearUnusedCache`, the cache staying in owner order and the launch preload; the
+    store fails any save. 232/232 CareKeeperTests pass, stable over three runs; the watch
+    app builds; lint clean. Not exercised on a watch (no paired simulator with iCloud).
   - plan: service injected like `careeOrder`; the cache keeps the owner's order; after a
     network load, refresh the personal order and reapply unless the load was cancelled
     or the caree's types were cleared; owned carees never touch the store.
 - [ ] **(person)** Verify the personal activity type order: two accounts sharing a caree,
       the participant's second device and watch
+  - prepared: checklist. Owner account A on one device; participant account B on two
+    devices (B1, B2) with the watch paired to B1; a caree of A's shared with B, with at
+    least three activity types.
+    1. On B1, open the shared caree and drag its activity types into a new order. No alert
+       appears and the sync indicator does not turn red.
+    2. On B1, pull to refresh, then force-quit and reopen: the order held. Track Activity
+       and the activity list filter (View All, filter menu) show the same order.
+    3. On A, pull to refresh the caree: A's order is unchanged.
+    4. On B2, open the caree (or pull to refresh): it shows B1's order.
+    5. On the watch, open the caree: same order as B1 (pull to refresh the caree list
+       first if it was open).
+    6. On A, add an activity type: on B1 after a refresh it appears after B's arranged
+       types; B's order is otherwise unchanged.
+    7. On B1, edit one of the shared caree's activity types (rename it), then on A refresh:
+       A's order is still unchanged.
+    8. On A, drag A's own activity types on that caree: A's order changes as before; B1
+       keeps B's personal order.
+    9. CloudKit Dashboard, Production, B's private database: zone
+       `CloudKitConfig.zoneName` holds `CD_UserSettings/activityTypeOrder/<careeID>` with a
+       `CD_value` JSON array of activity type UUIDs (schema check is step 7 of the
+       personal caree order checklist).
 
 ### Phase 1: Safety net
 
