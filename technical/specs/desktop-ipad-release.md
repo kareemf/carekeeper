@@ -619,12 +619,26 @@ these on its own.
     ordering, 13 service), stable over 3 repeat runs; 186/186 CareKeeperTests pass; lint
     clean. CloudKit store not exercised against a real container (no signed-in simulator);
     covered by the person task below.
-- [ ] Order the iPhone caree list by the personal order and let any row be moved, owned
+- [x] Order the iPhone caree list by the personal order and let any row be moved, owned
       or shared; stop writing `CD_listOrder` on reorder and remove the per-caree save
   - branch: `impl/personal-order-iphone`
-  - status: `claimed`
+  - status: `complete`
+  - result: CareeListView orders allCarees with CareeOrdering.ordered(myCarees +
+    sharedCarees, by: personal order) and observes CareeOrderService; moveCarees computes
+    the new personal order from the displayed list and calls setOrder, never touching
+    listOrder; persistReorderedCarees, reorderTask and the cancel on disappear are gone;
+    refreshAllCarees also refreshes the order; delete and leave-share remove the ID.
+    186/186 CareKeeperTests pass; lint clean. On an iPhone 16 Pro simulator with a fresh
+    install and seeded cache: dragged the shared caree to the top (Charlie, Alpha, Bravo),
+    dragged an owned caree below another and immediately opened a caree (Charlie, Bravo,
+    Alpha), relaunched (order kept); no reorder alert; every cached listOrder unchanged;
+    the order stored in app group defaults. With no personal order the task 2 navigation
+    walk is pixel-identical to before. CloudKit write and cross-device sync not exercised
+    (no signed-in simulator): see the person task.
 - [ ] Apply the personal order on the watch in `WatchDataProvider.loadCarees`, with an
       injectable order source and tests
+  - branch: `impl/personal-order-watch`
+  - status: `claimed`
 - [ ] **(person)** Verify personal order: two devices on one account, a paired watch, a
       second account sharing a caree, and the `CD_UserSettings` schema in Production
 
