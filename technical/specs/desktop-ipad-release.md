@@ -548,11 +548,22 @@ these on its own.
     the CareKeeper scheme (router compiles into iOS, watch and test targets); 137/137
     CareKeeperTests pass on iPhone 16 Pro simulator; swiftformat and swiftlint --strict
     clean. Nothing navigates yet; that is the next two tasks.
-- [ ] Convert the caree list to a path-based stack with no behaviour change
+- [x] Convert the caree list to a path-based stack with no behaviour change
   - branch: `impl/path-based-caree-list`
-  - status: `claimed`
+  - status: `complete`
+  - result: NavigationStack(path:) with NavigationLink(value: caree.id) and one
+    navigationDestination(for: UUID.self) on mainContent; Watch Diagnostics and
+    CareeDetailView links stay destination-based. 137/137 CareKeeperTests pass; lint
+    clean. On an iPhone 16 Pro simulator with a seeded cache (2 owned carees, 1 shared), a
+    scripted walk (push and pop two carees, View All to Activities and back,
+    swipe-to-delete reveal without deleting, Watch Diagnostics from the menu) gave
+    identical results and pixel-identical screens before and after the change. Existing UI
+    tests: same 2 pass / 24 fail before and after (see Follow-up Findings). Reordering was
+    not exercised here; it is rebuilt in the personal-order tasks.
 - [ ] Navigate on a tap: Carees tab, caree detail, then the activity sheet once the
       activity is confirmed in the cache; handle a missing activity and an open sheet
+  - branch: `impl/deep-link-navigation`
+  - status: `claimed`
 - [ ] **(person)** Verify with `xcrun simctl push` on an iCloud-signed-in simulator (app
       in the foreground, in the background, not running) and on a device with a real
       shared-activity notification; record results here
@@ -659,3 +670,28 @@ Deferred by decision, not forgotten. The watch needs more than the iPhone did:
 - Replacing the share-acceptance flow, or how sharing is presented on iPhone.
 - Migrating views from `NavigationView` to `NavigationStack` beyond what a task requires.
 - Raising the deployment target, the Swift language mode, or adopting Swift 6.
+
+## Follow-up Findings
+
+Found while implementing; outside the task in hand, so recorded here rather than fixed.
+
+- **Lint had drifted before this work started (fixed as a baseline commit).** With
+  Homebrew's swiftformat 0.64.8 and swiftlint 0.65.1, 45 files failed `swiftformat --lint`
+  and `swiftlint --strict` reported 14 errors, and the GitHub Actions CI workflow shows no
+  recorded runs, so nothing was catching it. With the owner's approval, commit
+  "Bring lint and generated project to a clean baseline" reformatted the repo (watch,
+  widget and `Shared/` included; whitespace and syntax only, verified by build and tests)
+  before Phase 0. One swiftformat rule (`conditionalAssignment`) breaks `#Predicate`
+  macros; it is disabled for that one block in `ActivityListPaginationTests`. Worth
+  checking why CI has not run, and pinning tool versions so new rules do not land unseen.
+- **Existing UI tests need an iCloud account.** On a simulator with no iCloud account, 24
+  of the 26 tests in `CareKeeperUITests` fail (only `testAddCareeWithEmptyName` and
+  `testCancelAddCaree` pass), on the code before and after Phase 0 alike: they create
+  carees, which goes straight to CloudKit. "Existing UI tests pass unmodified" (Success
+  Criterion 7) can therefore only be checked on a signed-in simulator, or once the tests
+  get seeded data. The Phase 1 UI-test task should account for this.
+- **Simulator checks used a seeded cache.** Because CloudKit is unavailable on an
+  unsigned simulator, the Phase 0 simulator checks seed `LocalCacheService`'s
+  `Cache.store` in the app group with fixed fixture data (a throwaway test writes it; not
+  committed). With no account the app shows a "This request requires an authenticated
+  account" alert at launch, which the checks dismiss.
