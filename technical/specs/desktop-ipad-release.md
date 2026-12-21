@@ -540,6 +540,8 @@ these on its own.
 
 - [ ] Add `DeepLinkRouter` in `Shared/Services` with a held target and an atomic `take()`,
       with unit tests; have `AppDelegate` set it and remove the `OpenActivityDetail` post
+  - branch: `impl/deep-link-router`
+  - status: `claimed`
 - [ ] Convert the caree list to a path-based stack with no behaviour change
 - [ ] Navigate on a tap: Carees tab, caree detail, then the activity sheet once the
       activity is confirmed in the cache; handle a missing activity and an open sheet
