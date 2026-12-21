@@ -491,7 +491,8 @@ deployed to Production; it should be, since display names shipped with it.
 ### Regression safety
 
 - The Phase 0 work (notification taps, reorder saving, personal caree order) is the only
-  intended iPhone behaviour change. They land before the baseline so that the baseline includes them.
+  intended iPhone behaviour change. It lands before the baseline so that the baseline
+  includes it.
 - Phase 1 lands before any layout work: baseline screenshots, an iPad CI run, and a UI
   test that pins the iPhone root (tab bar with Carees and Shared).
 - Every task that touches a file iPhone uses must leave the iPhone code path identical, by
