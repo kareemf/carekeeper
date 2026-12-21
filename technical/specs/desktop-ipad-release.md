@@ -68,7 +68,7 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
    matching activity type for the selected caree.
 5. Sharing a caree, accepting a share, push notifications, reminders, import and export
    all work on Mac.
-6. **iPhone:** apart from the notification-tap fix, the view hierarchy and behaviour are
+6. **iPhone:** apart from the notification-tap fix, what the user sees and can do is
    unchanged. Existing unit and UI tests pass unmodified, and before/after screenshots
    match.
 7. **Watch:** no source file under `CareKeeper Watch App/`, `CareKeeper/watchOS/` or
@@ -90,7 +90,9 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
   behaviour. iPhone never sets the value, so its path is the code that runs today.
 - **Do not change `CareKeeper/Shared/` semantics.** That folder compiles into the watch
   app. Mac-only code goes in `CareKeeper/iOS/` behind
-  `#if targetEnvironment(macCatalyst)`, or in a new `CareKeeper/iOS/Mac/` folder.
+  `#if targetEnvironment(macCatalyst)`, or in a new `CareKeeper/iOS/Mac/` folder. The one
+  exception is the new `DeepLinkRouter` file (Phase 0), which adds a type and changes no
+  existing one.
 - **No CloudKit schema changes.** The watch depends on fields such as `CD_id` and
   `CD_creatorUserRecordID` exactly as they are. No new record types or fields.
 - **Keep Mac build settings out of the iOS build.** Mac entitlements go in their own file,
@@ -102,115 +104,274 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 
 ## Technical Considerations
 
+Line numbers below are as of commit `085ac18`. Re-check them before relying on one.
+
+### Build, lint and process (read before the first commit)
+
+- **The Xcode project is checked in, and nothing regenerates it for you in CI.** GitHub
+  Actions and Xcode Cloud build `CareKeeper.xcodeproj` as committed; CI installs XcodeGen
+  but never runs it. A new Swift file is invisible to every build until `xcodegen generate`
+  has been run and the project change committed with it.
+- **Never hand-edit `CareKeeper/Info.plist` or `CareKeeper/CareKeeper.entitlements`.**
+  XcodeGen rewrites both from the `info:` and `entitlements:` blocks in `project.yml` on
+  every run. Change `project.yml` instead.
+- **The pre-commit hook stages more than you asked for.** With
+  `git config core.hooksPath .githooks`, the hook runs `swiftformat .`, then `git add -u`
+  (every modified tracked file), then SwiftLint, git-secrets and XcodeGen. Keep the working
+  tree free of unrelated edits or they will ride along and break one-commit-per-task.
+- **Lint is strict in CI:** `swiftformat --lint .` (max width 130) and
+  `swiftlint --strict`, with `sorted_imports` opted in.
+- **`CareKeeper/Shared/Config.plist` is gitignored** and the build fails without it. On a
+  fresh clone, create it (see `scripts/ensure-config.sh`) before building.
+- **Shared sources compile into the test bundle as well as the app.** `CareKeeperTests`
+  lists `Shared/Models`, `Shared/Services` and `watchOS` as its own sources *and* does
+  `@testable import CareKeeper`. A type in those folders exists twice, and the test
+  bundle's copy wins. A singleton reached from a test is therefore not the app's instance.
+  Tests must build their own instances.
+- **UI tests are in no shared scheme.** The `CareKeeper` scheme's test action lists only
+  `CareKeeperTests`, so `-only-testing CareKeeperUITests/...` fails against it. Add a
+  separate scheme for UI tests in `project.yml`. Do not add the UI test target to the
+  `CareKeeper` scheme: the existing UI tests are known to be flaky and that scheme feeds
+  the TestFlight build.
+- **Existing UI tests assume the iPhone layout.** Once iPad gets a different root, run
+  them on an iPhone destination only.
+- **`scripts/capture-screenshots.sh` is an interactive helper** that expects a locally
+  named simulator ("17 pro w/ watch"). For a baseline, drive `xcrun simctl io <device>
+  screenshot` directly on a named iPhone simulator.
+- **Task bookkeeping** follows the other specs in this folder: under a task, add
+  `- branch: impl/<slug>` and `- status: claimed`, commit as `Claim task: …`, do the work
+  on that branch, merge with `Merge task: …`, then tick the box and set
+  `status: complete` in a `Mark complete: …` commit, with a `- result:` line saying what
+  was built and run. Findings outside scope go in a "Follow-up Findings" section at the
+  end of this file, not into the code.
+
 ### Notification taps (iPhone, Phase 0)
 
-Today `AppDelegate.userNotificationCenter(_:didReceive:)` extracts the activity and caree
-IDs and posts `OpenActivityDetail` to `NotificationCenter`. Two things are wrong: nothing
-listens, and a post is lost when the tap launches the app, because no view exists yet.
+Today `AppDelegate.userNotificationCenter(_:didReceive:)` (`AppDelegate.swift:109`)
+extracts the activity and caree IDs and posts `OpenActivityDetail` to
+`NotificationCenter`. Two things are wrong: nothing listens, and a post is lost when the
+tap launches the app, because no view exists yet.
 
-- Add a `DeepLinkRouter` in `CareKeeper/iOS/App/`: a `@MainActor ObservableObject` with a
-  published pending target (caree ID and activity ID). It **holds** the target until a
-  view consumes it, which covers the cold-launch case. A newer tap replaces an unconsumed
-  one. `AppDelegate` sets the target on the router in place of the unobserved post.
-- `ContentView` observes the router and switches to the Carees tab.
-- `CareeListView` pushes `CareeDetailView(careeID:)` with `.navigationDestination(item:)`
-  and then presents `ActivityDetailView(activityID:)` in a sheet, the same presentation a
-  tap on an activity row uses. It consumes the target once the caree is in the cache.
-- **Caree not in the cache** (cold launch before the first load, or a share that was
-  removed): wait for the cache to populate; if the caree never appears, drop the target
-  without navigating.
-- **Activity not in the cache yet:** refresh that caree, then present. If it is still
-  missing (deleted since), stay on the caree detail. `ActivityDetailView` renders nothing
-  useful for an unknown ID, so do not present it blind.
-- **User is elsewhere in the app:** if another caree's detail is already pushed, the new
-  detail pushes on top. The existing links are `NavigationLink(destination:)`, so
-  replacing the stack would mean converting the list to a path-based stack, which is a
-  larger change than this fix warrants. If a sheet is open, dismiss it before presenting.
-- **Verification without a second iCloud account:** `xcrun simctl push` can deliver a
-  notification whose `userInfo` carries `activityID` and `careeID` to the simulator, and
-  tapping it exercises the same delegate path.
-- Nothing under `CareKeeper/Shared/` changes: `UserNotificationService.handleNotificationTap`
-  already returns the IDs. Notification taps on the watch are not part of this.
+**Router**
+
+- Add `DeepLinkRouter` in `CareKeeper/Shared/Services/`: a `@MainActor ObservableObject`
+  with a published pending target (caree ID and activity ID). It **holds** the target
+  until a view takes it, which covers the cold-launch case. A newer tap replaces an
+  untaken one.
+- This is the one permitted addition under `Shared/`. It lives there so the watch can
+  reuse it later (see "Deferred: watch notification taps"). It must import only
+  Foundation and Combine, because `Shared/` compiles for watchOS.
+- Taking the target must be atomic: a `take()` that returns the target once and clears
+  it. The app declares `UIApplicationSupportsMultipleScenes`, so on iPad several windows
+  observe the same router, and only one may navigate.
+- The delegate method is `async` and not main-actor isolated. Set the target on the main
+  actor. Remove the `OpenActivityDetail` post; nothing else references that name.
+- The notification center delegate is already assigned in `didFinishLaunching`, which is
+  what makes cold-launch taps arrive. Leave that as is.
+
+**Navigation**
+
+- `ContentView` observes the router and sets `selectedTab = 0`.
+- Convert the caree list to a path-based stack. In `CareeListView.swift`: the
+  `NavigationStack` at `:111` takes a path, the row link at `:340` becomes
+  `NavigationLink(value: caree.id)`, and one `.navigationDestination(for: UUID.self)` on
+  `mainContent` builds `CareeDetailView(careeID:)`. A deep link then sets the path to that
+  one caree, which also pops whatever was open. This is a one-link change, and it avoids
+  pushing a second copy of a caree that is already showing.
+  - Put the `navigationDestination` on `mainContent`, never inside the `List`.
+  - The toolbar menu's link to `WatchDiagnosticsView` (`:226`) and the links inside
+    `CareeDetailView` stay destination-based. That mix is supported.
+  - Check that swipe-to-delete, reordering, row transitions and "View All" behave as
+    before, and that the existing iPhone UI tests pass unmodified.
+- Push the caree detail **immediately**; do not wait for the cache. `CareeDetailView`
+  already handles a caree that is not cached yet: its `.task(id: careeID)` (`:243`) loads
+  shared carees and shows "Caree not found" if the caree is gone. That is acceptable for
+  a removed share.
+- Present the activity only after confirming it is in the cache, using the same lookup
+  `ActivityDetailView` uses (`:20`: search `myCarees + sharedCarees` for the activity).
+  Its not-found state is a bare "Activity not found" label with no Done button, and its
+  refresh `.task` is attached inside the found branch, so the view never recovers on its
+  own. If the activity is missing, refresh once
+  (`sharedRecordsService.fetchSharedCarees()` for a shared caree,
+  `cloudKitService.refreshOwnedCareesFromCloudKit()` for an owned one), look again, and
+  if it is still missing stay on the caree detail.
+- Present it as a sheet from `CareeListView`, the same presentation a row tap uses.
+  Sheets inherit the environment objects `ActivityDetailView` needs.
+- **A sheet may already be open** (for example Track Activity left open before the app
+  was backgrounded). SwiftUI silently drops a second sheet presented from an ancestor
+  while a descendant's sheet is up. Test this case explicitly. The intended behaviour is:
+  dismiss what is open, then navigate. If dismissing through UIKit leaves the child's
+  `isPresented` state stale, record that under Follow-up Findings and ask before building
+  anything more elaborate.
+
+**Verification**
+
+- Unit tests cover the router only (hold, take once, replaced by a newer tap), on
+  instances the test creates.
+- `xcrun simctl push <device> com.kareemf.CareKeeper payload.json` delivers a tappable
+  notification. The payload needs an `aps.alert`, plus top-level string keys `activityID`
+  and `careeID`, which is what `UserNotificationService.handleNotificationTap` reads.
+- The IDs must belong to a caree and activity that exist in the app's cache, so this
+  needs a simulator signed in to iCloud (or a device) and real IDs. That step needs a
+  person. Check three states: app in the foreground, in the background, and not running.
 
 ### Adaptive root
 
 - Add a `RootView` that `CareKeeperApp` shows instead of `ContentView`. It picks
   `ContentView` when `UIDevice.current.userInterfaceIdiom == .phone`, otherwise
-  `SplitRootView`. The environment objects, `.task`, alerts and `.modelContainer` wiring in
-  `CareKeeperApp.swift` stay where they are and apply to both.
+  `SplitRootView`. Test for `.phone`, not for `.pad`: an optimised Mac build reports
+  `.mac`. The environment objects, `.task`, alerts and `.modelContainer` chain in
+  `CareKeeperApp.swift:168` stays exactly as it is, attached to `RootView`.
 - `SplitRootView` is a two-column `NavigationSplitView`:
-  - **Sidebar:** carees in two sections, "My Carees" and "Shared with Me", from
-    `LocalCacheService.myCarees` and `sharedCarees`, reusing `CareeListRowView`. Plus a
-    "Sharing" entry.
+  - **Sidebar:** the same flat caree list the Carees tab shows (owned first, then shared,
+    each row marked by `CareeListRowView`), plus a "Sharing" entry.
   - **Detail:** a `NavigationStack` holding `CareeDetailView(careeID:)` for the selection,
     so its existing pushes ("View All" to `ActivityListView`) keep working.
+- **Do not split the sidebar into "My Carees" and "Shared with Me" sections in this
+  release.** `CareeListView` deletes and reorders by index into the flat combined array
+  (`careeToDelete` offsets at `:25`, `deleteCarees` at `:402`, `moveCarees` at `:457`).
+  Sections give per-section offsets, which would delete or move the wrong caree.
+  Sectioning needs those three paths converted to IDs first; that is a Phase 4 item.
 - `CareeListView` (722 lines) owns add, delete with progress, reorder, export, import and
-  help. It wraps itself in a `NavigationStack`, so it cannot be dropped into a sidebar as
-  is. Make a mechanical split: keep `CareeListView` as the `NavigationStack` wrapper and
+  help. Make a mechanical split: keep `CareeListView` as the `NavigationStack` wrapper and
   move its body into a content view that takes an optional selection binding. With no
-  binding it renders `NavigationLink`s exactly as today.
+  binding it renders its links exactly as it does after Phase 0.
+- **Give the detail column `.id(selectedCareeID)`.** `CareeDetailView` re-resolves its
+  caree through `.task(id: careeID)`, but its sheet flags, pending-delete items, export
+  item and sync flags are plain `@State` (`:20`–`:54`) and would carry over from the
+  previous caree. On iPhone every push builds a fresh view, so this never shows there.
+- **Clear the selection when the selected caree disappears** (deleted, or a share left),
+  or the detail column sits on "Caree not found". Do not clear it while the cache is
+  still empty at launch, or a deep link's selection is wiped before its caree loads.
 - The Shared tab (`SharingView`) holds more than a list: the "Your Display Name" field and
   per-share details. The sidebar's "Sharing" entry shows that content in the detail
-  column. `SharingView` uses the deprecated `NavigationView`; give its content the same
-  wrapper/content split.
-- **Activity detail as a side panel.** `ActivityRowView` opens `ActivityDetailView` in a
-  sheet. Add an environment value (an optional "select activity" action, default `nil`).
-  When it is `nil` the row presents the sheet as today. `SplitRootView` sets it and shows
-  the selected activity with `.inspector`.
+  column, through the same wrapper/content split.
+- **Five views wrap themselves in the deprecated `NavigationView`:** `SharingView:37`,
+  `TrackActivityView:36`, `ActivityDetailView:52`, `ActivityTypeEditView:38`,
+  `CareeEditView:34`. On a wide iPad screen `NavigationView` defaults to a column layout,
+  so the Shared tab probably already renders as an unintended split view on iPad today.
+  Record what it does in the Phase 1 baseline. Where one misrenders, add
+  `.navigationViewStyle(.stack)`, which changes nothing on iPhone, in preference to
+  migrating the view to `NavigationStack`.
+- **Activity detail as a side panel.** `ActivityRowView` owns its own sheet
+  (`ActivityRowView.swift:64`) and is used by both `CareeDetailView` and
+  `ActivityListView`. Add an environment value (an optional "select activity" action,
+  default `nil`). When it is `nil` the row presents the sheet as today. `SplitRootView`
+  sets it and shows the selected activity with `.inspector`.
+  - Give the inspector content `.id(activityID)`: `ActivityDetailView` seeds its edit
+    fields in `.onAppear` (`:122`), which does not re-run when only the ID changes.
+  - `ActivityDetailView` closes itself with `dismiss()` in two places: Done (`:70`) and
+    after a delete (`:546`). In an inspector both must clear the selection instead. Add
+    an optional close callback whose default keeps `dismiss()`.
 - **Sheets on wide screens.** `TrackActivityView`, `CareeEditView` and
   `ActivityTypeEditView` are forms presented as sheets. Check them at iPad and Mac sizes
   and apply `.presentationSizing(.form)` where they stretch.
-- **Notification taps.** `SplitRootView` consumes the same `DeepLinkRouter` target as the
-  iPhone path (Phase 0) and selects the caree and the activity. Selection is state there,
-  so this is a few lines.
+- **Notification taps.** `SplitRootView` takes the same `DeepLinkRouter` target as the
+  iPhone path and selects the caree and the activity, with the same activity-in-cache
+  check.
 
 ### Input
 
-- **Context menus** mirror the four existing `swipeActions`, added alongside them.
+- **Context menus** mirror the swipe actions and are added alongside them, never in their
+  place. The sites are `CareeDetailView.swift:97` (activity), `:116` (activity type) and
+  `SharingView.swift:111`. The caree list uses `.onDelete`, so its context menu calls the
+  same confirmation path.
+- **Pull to refresh does not exist with a pointer.** Every `.refreshable` needs a keyboard
+  or toolbar equivalent on wide screens that calls the same function
+  (`refreshAllCarees`, `refreshCareeData`).
 - **Keyboard shortcuts:** ⌘N log an activity for the selected caree, ⌘1–9 quick-log the
-  activity type at that position, ⌘R refresh, Delete removes the selection (with the
-  existing confirmation). Quick-log only applies to types that need no quantity; types
-  that do open `TrackActivityView` with the type preselected.
+  activity type at that position, ⌘R refresh, ⌘⌫ delete the selection (with the existing
+  confirmation). Use ⌘⌫, not a bare Delete key, which would steal the key from text
+  fields.
+  - Attach shortcuts inside `SplitRootView`, not to views iPhone shares, or an iPhone
+    with a hardware keyboard gains them too.
+  - **⌘N collides on Mac.** Because the app supports multiple windows, Catalyst adds
+    File > New Window on ⌘N. Replace that command group (`CommandGroup(replacing:
+    .newItem)`) until multiple windows are a deliberate feature (Phase 4).
+- **Quick-log must not bypass the save path** in `TrackActivityView.saveActivity`
+  (`:248`). That path prompts for a display name the first time someone logs on a shared
+  caree, calls `cloudKitService.createActivity`, and reloads widget timelines. Quick-log
+  saves directly only when the type has no quantity **and** no display-name prompt is
+  due. Otherwise it opens `TrackActivityView` with the type preselected.
+  - `TrackActivityView` cannot preselect a type today: its only input is `caree`, and
+    `selectedActivityType` is private state. Add an optional initial type, default `nil`.
 - **Menu bar** (`.commands`, Mac only): File > New Caree, Log Activity, Import, Export;
   View > Refresh; Help opens the existing `HelpView`.
 
 ### Mac Catalyst
 
-- `project.yml`: set `SUPPORTS_MACCATALYST: YES` on the iOS target, and add
-  `platformFilter: iOS` to its watch app and iOS widget dependencies so the Mac build
-  skips them. `LSRequiresIPhoneOS` can stay.
-- **Mac entitlements** (new file): app sandbox, outgoing network, location, calendars
-  (for EventKit reminders), user-selected file read/write (for import and export), the
-  iCloud container, the app group, and `com.apple.developer.aps-environment` (the Mac key
-  for push).
-- **Mac idiom.** Start with "Optimize Interface for Mac" (native control sizes, sharp
-  text). Fall back to "Scaled to Match iPad" if the layout fixes cost more than a few
-  days.
-- **Location.** Macs rarely have an accurate position. On Mac, default location capture
-  off in `TrackActivityView`; keep the map on activities that already have a location.
+- `project.yml`, iOS target: set `SUPPORTS_MACCATALYST: YES`, and add `platformFilter: iOS`
+  to the watch app and iOS widget dependencies so the Mac build skips them.
+  `LSRequiresIPhoneOS` can stay.
+- **Set `DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO`.** Without it Xcode gives the
+  Mac build the ID `maccatalyst.com.kareemf.CareKeeper`, which breaks the same-bundle-ID
+  requirement and with it universal purchase and the push topic.
+- **Add `LSApplicationCategoryType`** through `project.yml`. The Mac App Store rejects an
+  upload without it.
+- **Mac entitlements** go in a hand-written file outside the target's source paths, for
+  example `CareKeeper/CareKeeper-Mac.entitlements`, selected with
+  `CODE_SIGN_ENTITLEMENTS[sdk=macosx*]`. It needs: app sandbox, outgoing network (CloudKit
+  and the Help web view), location, calendars (EventKit reminders), user-selected file
+  read/write (import and export), the iCloud container and services, and
+  `com.apple.developer.aps-environment` (the Mac key for push; iOS uses
+  `aps-environment`).
+- **Do not use the app group for the SwiftData stores on Mac.** On macOS,
+  `containerURL(forSecurityApplicationGroupIdentifier:)` returns a URL even when the app
+  is not entitled to the group, so the `nil` check in `resolvedGroupContainer()`
+  (`CareKeeperApp.swift:141`) cannot protect a Mac build. A bad group would surface as
+  `fatalError("Cannot create ModelContainer")` at launch. Return `nil` from that function
+  under `#if targetEnvironment(macCatalyst)`. Nothing on Mac shares the store: there is
+  no watch, and the widget is excluded. `UserNotificationPreferences` already falls back
+  to standard defaults.
+- **Expected trouble: system controllers embedded in sheets.** Export uses `ShareSheet`
+  (a `UIActivityViewController` used as sheet content, at `CareeDetailView.swift:220` and
+  in `BackupRestoreSheets`), and sharing uses `CloudSharingView` (a
+  `UICloudSharingController` used the same way, `CareeShareButton.swift:61`). Embedding
+  works on iPhone. On Mac both are popover-style system panels and may come up empty.
+  Check these two first in the first Catalyst build. If they fail on Mac: export moves to
+  `.fileExporter`, and the sharing controller is presented from the root view controller
+  with a popover source. Keep the iPhone presentation as it is.
+- **Mac idiom.** Start with "Optimize Interface for Mac", which is
+  `TARGETED_DEVICE_FAMILY: "1,2,6"`. Fall back to "Scaled to Match iPad" if the layout
+  fixes cost more than a few days.
+- **Location needs no change.** "Include Location" in `TrackActivityView` is already off
+  by default and opt-in per activity. Just confirm the permission prompt works on Mac.
 - **Window.** Set a minimum window size that keeps the sidebar and detail usable.
-- **CI.** Add a build-only job:
+- **CI.** Add a build-only job with
   `-destination 'platform=macOS,variant=Mac Catalyst' CODE_SIGNING_ALLOWED=NO`.
+  - Give it its own scheme that builds only the iOS target. The `CareKeeper` scheme
+    builds the watch app as an explicit target.
+  - The job must run `./scripts/ensure-config.sh` first. The prebuild step that creates
+    `Config.plist` is attached to the watch target, which a Mac build skips.
 - **Xcode Cloud.** TestFlight builds come from Xcode Cloud. The workflow needs a macOS
   archive action, and the app record in App Store Connect needs the macOS platform added.
-  The Mac version can then be released on its own schedule.
+  The Mac version can then be released on its own schedule. Both steps need a person.
 
 ### Not yet verified (needs a Mac; none was available when this spec was written)
 
 Each of these is believed true but must be confirmed in the first Catalyst build:
 
-- The app group `group.com.kareemf.CareKeeper` resolves on macOS 15 without a Team ID
-  prefix. If it does not, `resolvedGroupContainer()` in `CareKeeperApp.swift` already
-  falls back to the app's own container, which is acceptable on Mac (no watch to share
-  with).
-- `UICloudSharingController` presents and saves a share correctly under Catalyst.
+- `UICloudSharingController` presents and saves a share correctly under Catalyst (see
+  "Expected trouble" above).
 - `SceneDelegate.windowScene(_:userDidAcceptCloudKitShareWith:)` fires when a share link
   is opened on Mac.
 - EventKit reminder access works inside the sandbox with the calendars entitlement.
 - `UIApplication.openSettingsURLString` does something useful on Mac. If not, replace the
-  three call sites' Mac behaviour with a message naming System Settings.
+  call sites' Mac behaviour with a message naming System Settings
+  (`UserNotificationService.swift:88`, `ReminderPermissionError.swift:51`).
+- MetricKit and the mach calls in `MemoryMonitor` compile and behave under Catalyst.
 - Whether "Designed for iPad" availability on Apple Silicon Macs is currently on in App
   Store Connect. If so, it must be switched off when the Catalyst version goes live.
+- Mixing a path-based caree list with destination-based links deeper in the stack pops
+  cleanly when the path is replaced (Phase 0).
+
+### Suspected existing bug (verify, do not assume)
+
+`moveCarees` (`CareeListView.swift:457`) applies the drag offsets from the combined list
+to `cacheService.myCarees` alone. Dragging a **shared** caree row passes an offset beyond
+the owned array. That may crash or silently do nothing; it has not been run. A pointer on
+iPad and Mac makes dragging much easier to trigger. Try it on iPhone first. If it
+misbehaves, fix it in its own commit with `.moveDisabled(caree.isShared)` on the row.
 
 ### Regression safety
 
@@ -227,80 +388,110 @@ Each of these is believed true but must be confirmed in the first Catalyst build
 
 ## Tasks
 
+Tasks marked **(person)** need a human: a real device, a signed-in iCloud account, or
+App Store Connect. An agent prepares what it can, then stops and asks. It never ticks
+these on its own.
+
 ### Phase 0: Notification taps on iPhone
 
-- [ ] Add `DeepLinkRouter` with a held pending target, with unit tests (set, consume,
-      replaced by a newer tap); have `AppDelegate` set it in place of the unobserved
-      `OpenActivityDetail` post
-- [ ] Navigate on iPhone: switch to the Carees tab, push the caree detail, present the
-      activity detail; cover caree-missing and activity-missing cases
-- [ ] Verify on a simulator with `xcrun simctl push` (app running, backgrounded, and not
-      running) and on a device with a real shared-activity notification; record results
-      here
+- [ ] Add `DeepLinkRouter` in `Shared/Services` with a held target and an atomic `take()`,
+      with unit tests; have `AppDelegate` set it and remove the `OpenActivityDetail` post
+- [ ] Convert the caree list to a path-based stack with no behaviour change
+- [ ] Navigate on a tap: Carees tab, caree detail, then the activity sheet once the
+      activity is confirmed in the cache; handle a missing activity and an open sheet
+- [ ] **(person)** Verify with `xcrun simctl push` on an iCloud-signed-in simulator (app
+      in the foreground, in the background, not running) and on a device with a real
+      shared-activity notification; record results here
 
 ### Phase 1: Safety net
 
-- [ ] Capture baseline iPhone screenshots with `scripts/capture-screenshots.sh` and record
-      how the current build behaves on iPad
+- [ ] **(person)** Capture baseline iPhone screenshots, and record how the current build
+      behaves on iPad, including the Shared tab's `NavigationView`
 - [ ] Add an iPad simulator run of `CareKeeperTests` to CI
-- [ ] Add a UI test pinning the iPhone root: tab bar with Carees and Shared
+- [ ] Add a UI test scheme and a UI test pinning the iPhone root: tab bar with Carees and
+      Shared
+- [ ] Try dragging a shared caree row on iPhone; if it misbehaves, guard it with
+      `.moveDisabled`
 
 ### Phase 2: Adaptive layout (iPad)
 
 - [ ] Split `CareeListView` into a `NavigationStack` wrapper and a content view with an
       optional selection binding (no behaviour change)
-- [ ] Add `RootView` and `SplitRootView`: sidebar of carees, `CareeDetailView` in the
-      detail column; iPhone keeps `ContentView`
+- [ ] Add `RootView` and `SplitRootView`: flat caree sidebar, `CareeDetailView` in the
+      detail column with `.id`; iPhone keeps `ContentView`
 - [ ] Bring the sidebar to parity with the Carees tab: add, delete with progress, reorder,
-      export, import, help
+      export, import, help; clear the selection when its caree disappears
 - [ ] Add the "Sharing" sidebar entry showing `SharingView` content in the detail column
-- [ ] Show activity detail in an inspector on wide screens via an environment value;
-      sheet remains the default
+- [ ] Show activity detail in an inspector on wide screens via an environment value and a
+      close callback; sheet and `dismiss()` remain the defaults
 - [ ] Size form sheets for wide screens (`TrackActivityView`, `CareeEditView`,
       `ActivityTypeEditView`)
 - [ ] Add context menus mirroring the existing swipe actions
-- [ ] Add keyboard shortcuts: ⌘N, ⌘1–9 quick-log, ⌘R, Delete
-- [ ] Consume the `DeepLinkRouter` target in `SplitRootView` by selecting the caree and
+- [ ] Add an optional initial activity type to `TrackActivityView` (default `nil`)
+- [ ] Add keyboard shortcuts in `SplitRootView`: ⌘N, ⌘1–9 quick-log, ⌘R, ⌘⌫
+- [ ] Take the `DeepLinkRouter` target in `SplitRootView` by selecting the caree and
       activity
 - [ ] Add iPad UI tests: sidebar layout appears, selecting a caree shows its detail,
       narrow window collapses to a stack
-- [ ] Compare iPhone screenshots against the Phase 1 baseline
+- [ ] **(person)** Compare iPhone screenshots against the Phase 1 baseline
 
 ### Phase 3: Mac Catalyst
 
-- [ ] Enable Mac Catalyst in `project.yml` with `platformFilter: iOS` on the watch app and
-      widget dependencies; confirm the iPhone archive still embeds both
+- [ ] Enable Mac Catalyst in `project.yml`: platform filters on the watch app and widget,
+      underived bundle ID, app category; confirm the iPhone archive still embeds both
 - [ ] Add the Mac entitlements file, selected only for Mac builds
+- [ ] Skip the app group for the SwiftData stores on Mac
 - [ ] Fix Mac compile and runtime issues behind `#if targetEnvironment(macCatalyst)`
-      (Settings links, any unavailable API)
-- [ ] Add the Mac Catalyst build job to CI
-- [ ] Add menu bar commands: New Caree, Log Activity, Import, Export, Refresh, Help
-- [ ] Set the Mac idiom, minimum window size, and location capture default
-- [ ] Work through the "Not yet verified" list on a real Mac and record the results here
-- [ ] Device checklist on Mac with a second iCloud account: share, accept share, push,
-      reminders, import, export
-- [ ] Add the macOS archive to Xcode Cloud and the macOS platform in App Store Connect;
-      ship to TestFlight
+      (export, sharing presentation, Settings links, any unavailable API)
+- [ ] Add a Mac scheme and the Mac Catalyst build job to CI
+- [ ] Add menu bar commands: New Caree, Log Activity (replacing New Window), Import,
+      Export, Refresh, Help
+- [ ] Set the Mac idiom and minimum window size
+- [ ] **(person)** Work through the "Not yet verified" list on a real Mac and record the
+      results here
+- [ ] **(person)** Device checklist on Mac with a second iCloud account: share, accept
+      share, push, reminders, import, export
+- [ ] **(person)** Add the macOS archive to Xcode Cloud and the macOS platform in App
+      Store Connect; ship to TestFlight
 - [ ] Update README, the docs site, and `CLAUDE.md`; add an ADR for the Catalyst decision
 
 ### Phase 4: Desktop extras (after the first Mac release)
 
+- [ ] Convert caree delete and reorder from index offsets to IDs, then section the
+      sidebar into "My Carees" and "Shared with Me"
 - [ ] Sortable activity table on wide screens: date, type, quantity, notes, logged by,
       with multi-select delete
 - [ ] Open a caree in its own window (the app already declares
-      `UIApplicationSupportsMultipleScenes`)
+      `UIApplicationSupportsMultipleScenes`), and restore File > New Window
 - [ ] Drag and drop a photo onto the caree edit screen
 - [ ] Move "Your Display Name" into a Settings window on Mac
+
+## Deferred: watch notification taps
+
+Deferred by decision, not forgotten. The watch needs more than the iPhone did:
+
+- The watch app has no notification handling at all: `CareKeeperWatchApp.swift` has no
+  app delegate and nothing is assigned as the notification center delegate.
+- Its notifications come from two places: shared-activity notifications mirrored from the
+  phone, and reminders the watch schedules itself. The watch branch of `ReminderScheduler`
+  builds reminders with a title and body only, so they carry no IDs to link from.
+- Watch views take snapshots, not IDs, and activities load on demand (24-hour window, 100
+  per caree). A tap must first resolve the IDs through `WatchDataProvider`, and stop at
+  the caree when the activity is outside the window.
+- Whether watchOS hands a tap on a phone-originated notification to the watch app with
+  its `userInfo` intact is unverified, and needs a paired phone and watch to test.
+
+`DeepLinkRouter` sits in `Shared/Services` so that this work can reuse it. Estimated at
+2–4 days when it is picked up, in its own spec.
 
 ## Out of Scope
 
 - A native macOS (AppKit) target, and a menu bar quick-log, which needs one.
 - Charts, summaries and other analytics. `CLAUDE.md` lists advanced analytics as out of
   scope for the project; a larger screen does not change that.
-- Changing any other iPhone behaviour, or any watch behaviour. Notification taps on the
-  watch are not addressed here.
-- Converting the iPhone caree list to a path-based navigation stack.
+- Changing any other iPhone behaviour, or any watch behaviour.
 - Widgets on Mac. The iOS widget is excluded from the Mac build in the first release.
 - CloudKit schema changes, and anything that needs one.
-- Replacing `UICloudSharingController` or the share-acceptance flow.
+- Replacing the share-acceptance flow, or how sharing is presented on iPhone.
+- Migrating views from `NavigationView` to `NavigationStack` beyond what a task requires.
 - Raising the deployment target, the Swift language mode, or adopting Swift 6.
