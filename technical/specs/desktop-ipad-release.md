@@ -764,6 +764,8 @@ these on its own.
     personal order refreshes when the caree opens and on pull to refresh.
 - [ ] Watch: apply the personal activity type order for shared carees in
       `WatchDataProvider` (launch preload, cache load, network load), read only
+  - branch: `impl/activity-type-order-watch`
+  - status: `claimed`
   - plan: service injected like `careeOrder`; the cache keeps the owner's order; after a
     network load, refresh the personal order and reapply unless the load was cancelled
     or the caree's types were cleared; owned carees never touch the store.
