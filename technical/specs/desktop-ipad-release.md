@@ -679,12 +679,22 @@ these on its own.
   - owner report, 2026-12-21 (TestFlight build 6, iPhone): carees reorder; activity types
     reorder; activities create, edit and delete, with and without custom times and
     reminders. Steps 2–7 (second device, watch, second account, Dashboard) not yet
-    reported. Deleting reminders reported as an exception; details pending.
-- [ ] Fix removing a reminder while editing an activity: confirming "Remove" leaves the
+    reported. Removing a reminder while editing failed (fixed in the reminder task below).
+- [x] Fix removing a reminder while editing an activity: confirming "Remove" leaves the
       toggle on, so Save keeps the reminder (owner report, build 6; already in the App
       Store build, from 8115771)
   - branch: `impl/reminder-removal`
-  - status: `claimed`
+  - status: `complete`
+  - result: Cause: the toggle's onChange treated the dialog's own "Remove" as a new user
+    switch, turned the toggle back on and asked again. The toggle now uses a binding whose
+    setter decides via the new ReminderToggleAction (4 unit tests); "Remove" sets the value
+    directly. Reproduced and verified on the iPhone 16 Pro simulator (iOS 18.6) with a
+    seeded activity carrying a reminder: before, the toggle read on after Remove and the
+    dialog re-appeared; after, it reads off, the date row hides, and Cancel still keeps it
+    on. 196/196 CareKeeperTests pass; lint clean. Not exercised in a simulator: Save
+    (needs iCloud) and EventKit deletion. Owner check, build 7: create an activity with a
+    reminder, Edit, switch Set Reminder off, Remove, Save; the reminder is gone from the
+    Reminders app and the activity shows no bell.
 
 ### Phase 1: Safety net
 
