@@ -680,6 +680,11 @@ these on its own.
     reorder; activities create, edit and delete, with and without custom times and
     reminders. Steps 2–7 (second device, watch, second account, Dashboard) not yet
     reported. Deleting reminders reported as an exception; details pending.
+- [ ] Fix removing a reminder while editing an activity: confirming "Remove" leaves the
+      toggle on, so Save keeps the reminder (owner report, build 6; already in the App
+      Store build, from 8115771)
+  - branch: `impl/reminder-removal`
+  - status: `claimed`
 
 ### Phase 1: Safety net
 
