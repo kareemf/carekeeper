@@ -105,6 +105,7 @@
 		7A55E344E462490F49EB3AE1 /* CaregiverDisplayNameService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C7AE71421DB6C12F41C8E07 /* CaregiverDisplayNameService.swift */; };
 		7D0CA705DD647B43B1D82943 /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1510F991F0E3BF573541CB5E /* ReminderScheduler.swift */; };
 		7E3BBF014F479202E32C9F3B /* ReminderDateValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61F64CE817504B5554861754 /* ReminderDateValidator.swift */; };
+		7FD64C070834597C9E9216E7 /* WatchDataProviderCareeOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64B1CA11D7E9C0DCBD3D693 /* WatchDataProviderCareeOrderTests.swift */; };
 		805AB8CA18C75280907BB24A /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FD4EE14A1A83C8E2F7FC6687 /* Preview Assets.xcassets */; };
 		839BEE640180927EB5A09DB5 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE83AC3D303F7059ACDDCAFD /* PreviewData.swift */; };
 		84312518F10A027C20E493AF /* UserNotificationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4B286401A6A22BB4AED15B7 /* UserNotificationPreferences.swift */; };
@@ -371,6 +372,7 @@
 		B513542CE8B64599249C0038 /* ShakeEffect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeEffect.swift; sourceTree = "<group>"; };
 		B5259BBD28E45A52AFA48ECA /* CareeOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeOrderingTests.swift; sourceTree = "<group>"; };
 		B6182A16262A89EDA6C4D5BB /* Config.default.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Config.default.plist; sourceTree = "<group>"; };
+		B64B1CA11D7E9C0DCBD3D693 /* WatchDataProviderCareeOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDataProviderCareeOrderTests.swift; sourceTree = "<group>"; };
 		B6D51CC5BA7BB6ED7403E730 /* CloudKitNotificationAuthorFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitNotificationAuthorFilterTests.swift; sourceTree = "<group>"; };
 		B72D787FBD712217235C66AD /* SelectiveCloudKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectiveCloudKitService.swift; sourceTree = "<group>"; };
 		B8F4AFF9F279FD468529AC8C /* CareeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeListView.swift; sourceTree = "<group>"; };
@@ -469,6 +471,7 @@
 				BEB4424B6CD75A6D7DD1B7EE /* ReminderSchedulerTests.swift */,
 				EDE158BE83AA1B901E59A4D5 /* ShareAcceptanceRefresherTests.swift */,
 				054BD6209D8813C92EC12F97 /* SnapshotCodableTests.swift */,
+				B64B1CA11D7E9C0DCBD3D693 /* WatchDataProviderCareeOrderTests.swift */,
 				FFC4150639AD6E23B5DF5856 /* WatchDataProviderTests.swift */,
 				77D7D63177DC84D24746AF0C /* Mocks */,
 			);
@@ -1205,6 +1208,7 @@
 				C1B2970CB7C292950F65F3B7 /* UserNotificationService.swift in Sources */,
 				95165D5FC6F608B99D0F1EA0 /* WatchCacheService.swift in Sources */,
 				7A2BB82649AD27703CFCE99C /* WatchDataProvider.swift in Sources */,
+				7FD64C070834597C9E9216E7 /* WatchDataProviderCareeOrderTests.swift in Sources */,
 				EFB2EABE9D61C45711F04047 /* WatchDataProviderTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
