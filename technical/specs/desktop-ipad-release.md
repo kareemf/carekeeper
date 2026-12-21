@@ -438,7 +438,6 @@ these on its own.
 - [ ] **(person)** Verify with `xcrun simctl push` on an iCloud-signed-in simulator (app
       in the foreground, in the background, not running) and on a device with a real
       shared-activity notification; record results here
-
 - [ ] Fix reorder saving for carees and activity types: a cancelled save is not an
       error, a superseded save loses no change, and leaving the screen does not abandon
       a save
@@ -452,6 +451,7 @@ these on its own.
 - [ ] Add an iPad simulator run of `CareKeeperTests` to CI
 - [ ] Add a UI test scheme and a UI test pinning the iPhone root: tab bar with Carees and
       Shared
+
 ### Phase 2: Adaptive layout (iPad)
 
 - [ ] Split `CareeListView` into a `NavigationStack` wrapper and a content view with an
