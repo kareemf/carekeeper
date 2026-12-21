@@ -49,7 +49,7 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 
 | Phase | Effort | Result |
 |---|---|---|
-| 0. iPhone notification taps | 1–2 days | Tapping a notification opens the activity |
+| 0. iPhone fixes | 2–3 days | Notification taps open the activity; reordering saves |
 | 1. Safety net | 1–2 days | Baseline and CI coverage before any layout change |
 | 2. Adaptive layout | 1–2 weeks | A real iPad app; the base for the Mac app |
 | 3. Mac Catalyst | 1–2 weeks | Mac app in TestFlight, then the Mac App Store |
@@ -68,7 +68,7 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
    matching activity type for the selected caree.
 5. Sharing a caree, accepting a share, push notifications, reminders, import and export
    all work on Mac.
-6. **iPhone:** apart from the notification-tap fix, what the user sees and can do is
+6. **iPhone:** apart from the Phase 0 fixes, what the user sees and can do is
    unchanged. Existing unit and UI tests pass unmodified, and before/after screenshots
    match.
 7. **Watch:** no source file under `CareKeeper Watch App/`, `CareKeeper/watchOS/` or
@@ -365,18 +365,54 @@ Each of these is believed true but must be confirmed in the first Catalyst build
 - Mixing a path-based caree list with destination-based links deeper in the stack pops
   cleanly when the path is replaced (Phase 0).
 
-### Suspected existing bug (verify, do not assume)
+### Existing reorder bugs (iPhone today)
 
-`moveCarees` (`CareeListView.swift:457`) applies the drag offsets from the combined list
-to `cacheService.myCarees` alone. Dragging a **shared** caree row passes an offset beyond
-the owned array. That may crash or silently do nothing; it has not been run. A pointer on
-iPad and Mac makes dragging much easier to trigger. Try it on iPhone first. If it
-misbehaves, fix it in its own commit with `.moveDisabled(caree.isShared)` on the row.
+**Confirmed: a cancelled save is reported as a failure.** The owner hit this on iPhone
+(2026-12-21): after reordering carees, an alert read "Failed to save changes: Failed to
+update caree order. Operation … was cancelled". What they did to trigger it was not
+recorded. The cause below is read from the code and matches the message; it has not been
+reproduced under a debugger.
+
+- `moveCarees` cancels the in-flight save on every new drag (`CareeListView.swift:484`),
+  and the list cancels it when it disappears (`:161`), which includes pushing into a
+  caree.
+- `persistReorderedCarees` (`:565`) checks `Task.isCancelled` only *between* saves. A
+  cancel that lands *during* `cloudKitService.updateCaree` makes the CloudKit call throw
+  a cancellation error, which falls into the `catch` and is shown to the user.
+- `CloudKitDataService.updateCaree` (`:238`) also sets `syncStatus = .failed` on any
+  error, so the sync indicator goes red for a deliberate cancel.
+
+It is more than a wrong alert:
+
+- **Updates can be lost.** `moveCarees` writes the new `listOrder` into the local models
+  straight away, then sends only the carees whose order differs from the local value. A
+  second drag therefore computes its changes against values the cancelled first drag
+  already wrote locally, and a caree changed only by the first drag is never sent.
+- **Leaving the list abandons the save.** Tapping into a caree right after a drag cancels
+  it, with some carees saved and others not.
+
+Direction for the fix:
+
+- Do not surface cancellation as an error, in the view or in `syncStatus`. Cover both
+  `CancellationError` and CloudKit's operation-cancelled error.
+- Send the full owned order on every save, as `moveActivityTypes` already does for
+  activity types, so a superseded save cannot lose a change.
+- Let a save that is in flight finish when the view disappears; cancel only when a newer
+  drag replaces it.
+- Activity types have the same false alert (`CareeDetailView.swift:398`, `:445`, and the
+  cancel on disappear at `:325`). Fix both in the same task.
+
+**Still unverified: dragging a shared caree row.** `moveCarees` (`:457`) applies the drag
+offsets from the combined list to `cacheService.myCarees` alone, so dragging a **shared**
+row passes an offset beyond the owned array. That may crash or silently do nothing; it
+has not been run. A pointer on iPad and Mac makes dragging much easier to trigger. Try
+it on iPhone. If it misbehaves, fix it in its own commit with
+`.moveDisabled(caree.isShared)` on the row.
 
 ### Regression safety
 
-- The notification-tap fix (Phase 0) is the one intended iPhone behaviour change. It lands
-  before the baseline so that the baseline includes it.
+- The Phase 0 fixes (notification taps and reorder saving) are the only intended iPhone
+  behaviour changes. They land before the baseline so that the baseline includes them.
 - Phase 1 lands before any layout work: baseline screenshots, an iPad CI run, and a UI
   test that pins the iPhone root (tab bar with Carees and Shared).
 - Every task that touches a file iPhone uses must leave the iPhone code path identical, by
@@ -392,7 +428,7 @@ Tasks marked **(person)** need a human: a real device, a signed-in iCloud accoun
 App Store Connect. An agent prepares what it can, then stops and asks. It never ticks
 these on its own.
 
-### Phase 0: Notification taps on iPhone
+### Phase 0: iPhone fixes
 
 - [ ] Add `DeepLinkRouter` in `Shared/Services` with a held target and an atomic `take()`,
       with unit tests; have `AppDelegate` set it and remove the `OpenActivityDetail` post
@@ -403,6 +439,12 @@ these on its own.
       in the foreground, in the background, not running) and on a device with a real
       shared-activity notification; record results here
 
+- [ ] Fix reorder saving for carees and activity types: a cancelled save is not an
+      error, a superseded save loses no change, and leaving the screen does not abandon
+      a save
+- [ ] Try dragging a shared caree row on iPhone; if it misbehaves, guard it with
+      `.moveDisabled`
+
 ### Phase 1: Safety net
 
 - [ ] **(person)** Capture baseline iPhone screenshots, and record how the current build
@@ -410,9 +452,6 @@ these on its own.
 - [ ] Add an iPad simulator run of `CareKeeperTests` to CI
 - [ ] Add a UI test scheme and a UI test pinning the iPhone root: tab bar with Carees and
       Shared
-- [ ] Try dragging a shared caree row on iPhone; if it misbehaves, guard it with
-      `.moveDisabled`
-
 ### Phase 2: Adaptive layout (iPad)
 
 - [ ] Split `CareeListView` into a `NavigationStack` wrapper and a content view with an

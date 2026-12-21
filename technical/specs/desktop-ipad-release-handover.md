@@ -7,8 +7,8 @@ Xcode. Read all of it, then read the spec, before changing anything.
 
 You are implementing `technical/specs/desktop-ipad-release.md`. CareKeeper is an iPhone
 and Apple Watch app for caregivers. The spec adds an iPad layout and a Mac app (through
-Mac Catalyst), and first fixes a bug on iPhone where tapping a notification does not
-open the activity.
+Mac Catalyst), and first fixes two bugs on iPhone: tapping a notification does not open
+the activity, and reordering can fail to save.
 
 iPhone and Watch are the products people use today. The owner's main worry is breaking
 them. When a choice trades speed for safety on those two, choose safety.
@@ -37,7 +37,7 @@ right: stop, write down what you found, and ask.
 Work through the phases in order, and the tasks within a phase in order. Each task is one
 commit.
 
-- **Phase 0** (iPhone notification taps), then stop and report.
+- **Phase 0** (iPhone fixes: notification taps and reorder saving), then stop and report.
 - **Phase 1** (safety net), then stop and report.
 - **Phase 2** (iPad layout), then stop and report.
 - **Phase 3** (Mac Catalyst), then stop and report.
@@ -60,7 +60,7 @@ commands), then hand them to the owner. Never tick one yourself.
 - **Do not change the CloudKit schema**: no new record types or fields. The watch and the
   phone depend on the existing fields exactly as they are, and a deployed schema cannot
   be changed back.
-- **iPhone must behave as it does today**, apart from the notification-tap fix. When a
+- **iPhone must behave as it does today**, apart from the Phase 0 fixes. When a
   view iPhone uses needs new behaviour for wide screens, add it through a default
   argument or a default environment value so the iPhone path runs the same code as
   before.
