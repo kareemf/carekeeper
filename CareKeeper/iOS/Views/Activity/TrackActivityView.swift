@@ -25,9 +25,11 @@ struct TrackActivityView: View {
 
     /// Use unified API from CloudKitDataService
     @EnvironmentObject private var cloudKitService: CloudKitDataService
+    /// A participant's personal activity type order (shared carees only).
+    @ObservedObject private var activityTypeOrder = ActivityTypeOrderService.shared
 
     private var sortedActivityTypes: [ActivityType] {
-        caree.sortedActivityTypes
+        activityTypeOrder.sortedActivityTypes(for: caree)
     }
 
     private let reminderWindow: TimeInterval = 7 * 24 * 60 * 60

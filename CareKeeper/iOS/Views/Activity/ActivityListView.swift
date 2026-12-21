@@ -8,6 +8,8 @@ struct ActivityListView: View {
     @EnvironmentObject private var cloudKitService: CloudKitDataService
     @EnvironmentObject private var sharedRecordsService: CloudKitSharedRecordsService
     @EnvironmentObject private var pendingActivityBuffer: PendingActivityBuffer
+    /// A participant's personal activity type order (shared carees only).
+    @ObservedObject private var activityTypeOrder = ActivityTypeOrderService.shared
 
     /// Get cache service from shared CloudKitDataService
     private var cacheService: LocalCacheService? {
@@ -107,7 +109,7 @@ struct ActivityListView: View {
 
                             Divider()
 
-                            ForEach(caree.sortedActivityTypes) { activityType in
+                            ForEach(activityTypeOrder.sortedActivityTypes(for: caree)) { activityType in
                                 Button {
                                     selectedActivityType = activityType
                                 } label: {
