@@ -538,11 +538,19 @@ these on its own.
 
 ### Phase 0: iPhone fixes
 
-- [ ] Add `DeepLinkRouter` in `Shared/Services` with a held target and an atomic `take()`,
+- [x] Add `DeepLinkRouter` in `Shared/Services` with a held target and an atomic `take()`,
       with unit tests; have `AppDelegate` set it and remove the `OpenActivityDetail` post
   - branch: `impl/deep-link-router`
-  - status: `claimed`
+  - status: `complete`
+  - result: Added DeepLinkRouter (Shared/Services) and DeepLinkTarget; AppDelegate owns
+    the router and opens the target on the main actor; OpenActivityDetail post removed. 7
+    new DeepLinkRouterTests (hold, take once, newer tap replaces, publish behavior). Built
+    the CareKeeper scheme (router compiles into iOS, watch and test targets); 137/137
+    CareKeeperTests pass on iPhone 16 Pro simulator; swiftformat and swiftlint --strict
+    clean. Nothing navigates yet; that is the next two tasks.
 - [ ] Convert the caree list to a path-based stack with no behaviour change
+  - branch: `impl/path-based-caree-list`
+  - status: `claimed`
 - [ ] Navigate on a tap: Carees tab, caree detail, then the activity sheet once the
       activity is confirmed in the cache; handle a missing activity and an open sheet
 - [ ] **(person)** Verify with `xcrun simctl push` on an iCloud-signed-in simulator (app
