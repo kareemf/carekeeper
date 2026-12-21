@@ -695,11 +695,23 @@ these on its own.
     (needs iCloud) and EventKit deletion. Owner check, build 7: create an activity with a
     reminder, Edit, switch Set Reminder off, Remove, Save; the reminder is gone from the
     Reminders app and the activity shows no bell.
-- [ ] Fix reordering activity types on a shared caree: the save calls the owned-only
+- [x] Fix reordering activity types on a shared caree: the save calls the owned-only
       `CloudKitDataService.updateActivityType(…isShared:)`, which refuses shared records
       (Follow-up Findings; found while fixing reorder saving)
   - branch: `impl/shared-activity-type-reorder`
-  - status: `claimed`
+  - status: `complete`
+  - result: Confirmed on the iPhone 16 Pro simulator (iOS 18.6, seeded shared caree with
+    two types): dragging logged "updateActivityType for shared records is not supported
+    here", so a participant's order was never saved. New ActivityTypeOrderSaver (5 unit
+    tests) sends owned carees through the owned save (list order only, unchanged) and
+    shared carees through CloudKitSharedDataService.updateActivityType. After the fix the
+    shared drag reaches the shared-zone lookup (which fails on the simulator only for
+    lack of an account); the owned drag and its alert are unchanged. 201/201
+    CareKeeperTests pass; lint clean. Not exercised: a successful shared save (needs a
+    signed-in participant). Owner check, build 7: on a device whose account was invited
+    to a caree, drag that caree's activity types, pull to refresh: the order holds, and
+    the owner's device shows it after a refresh. Separately, a failed shared reorder
+    shows no alert (see Follow-up Findings).
 
 ### Phase 1: Safety net
 
@@ -817,13 +829,12 @@ Found while implementing; outside the task in hand, so recorded here rather than
   `Cache.store` in the app group with fixed fixture data (a throwaway test writes it; not
   committed). With no account the app shows a "This request requires an authenticated
   account" alert at launch, which the checks dismiss.
-- **Suspected: activity types on a shared caree cannot be reordered (read from the code,
-  not reproduced).** `CareeDetailView.persistActivityTypeOrder` calls
-  `CloudKitDataService.updateActivityType(_:caree:…:isShared:)`, which throws
-  `AppError.invalidInput("updateActivityType for shared records is not supported here. Use
-  CloudKitSharedDataService.")` when `isShared` is true. A participant who reorders a
-  shared caree's activity types should therefore get "Failed to update activity type
-  order" every time, and the order reverts on refresh. The fix would route shared
-  carees through `CloudKitSharedDataService.updateActivityType`; left alone here because
-  it is outside the reorder-cancellation task. Needs a shared caree on a signed-in device
-  to confirm.
+- **Fixed in Phase 0: activity types on a shared caree could not be reordered.** See the
+  Phase 0 task "Fix reordering activity types on a shared caree".
+- **A failed reorder on a shared caree shows no alert.** `persistActivityTypeOrder` reaches
+  its error branch (the log shows the refresh that follows) and sets `error`, but no
+  alert appears for a shared caree; the same failure on an owned caree shows "Failed to
+  update activity type order". Setting the alert after the refresh instead (the refresh
+  swaps in a loading view for shared carees) did not help and replaced the owned
+  message with the refresh's error, so it was reverted. Only seen when a save fails;
+  cause not found. Reproducible on a simulator without iCloud with a seeded shared caree.
