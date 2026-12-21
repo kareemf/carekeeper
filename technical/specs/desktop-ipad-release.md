@@ -603,13 +603,26 @@ these on its own.
     once with an account error). Owner check: on a signed-in device, drag activity types
     several times quickly, then tap Back at once; expect no alert, the sync indicator not
     red, and the final order present after a pull to refresh.
-- [ ] Add `CareeOrderService` in `Shared/Services`: the personal order as a list of caree
+- [x] Add `CareeOrderService` in `Shared/Services`: the personal order as a list of caree
       IDs, cached locally and synced to `CD_UserSettings/careeOrder`, with the ordering
       and move rules as unit-tested pure functions
   - branch: `impl/caree-order-service`
-  - status: `claimed`
+  - status: `complete`
+  - result: Added Shared/Services/CareeOrderService.swift: CareeOrdering (pure
+    displayed-order, offset-move, personal-order-after-drag with unloaded IDs anchored,
+    removal), a CareeOrderStore protocol with CloudKitCareeOrderStore (private database,
+    CD_UserSettings/careeOrder, CD_value JSON array of UUID strings, overwrite with
+    savePolicy .allKeys), and CareeOrderService (app group UserDefaults copy; launch only
+    reads; 1 s coalesced, serialized saves; refresh ignores a fetch overtaken by a local
+    change; failures keep the last known order). Foundation, Combine and CloudKit only;
+    compiles into the iOS app, the watch app and the tests. 33 new unit tests (20
+    ordering, 13 service), stable over 3 repeat runs; 186/186 CareKeeperTests pass; lint
+    clean. CloudKit store not exercised against a real container (no signed-in simulator);
+    covered by the person task below.
 - [ ] Order the iPhone caree list by the personal order and let any row be moved, owned
       or shared; stop writing `CD_listOrder` on reorder and remove the per-caree save
+  - branch: `impl/personal-order-iphone`
+  - status: `claimed`
 - [ ] Apply the personal order on the watch in `WatchDataProvider.loadCarees`, with an
       injectable order source and tests
 - [ ] **(person)** Verify personal order: two devices on one account, a paired watch, a
