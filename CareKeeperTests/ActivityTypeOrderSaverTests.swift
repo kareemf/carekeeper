@@ -1,30 +1,30 @@
 @testable import CareKeeper
 import XCTest
 
-/// Saving a new activity-type order picks the save path that matches the caree.
+/// A drag of activity types: a shared caree's new order is the user's personal order; an owned
+/// caree's is saved to the shared `listOrder` as before.
 @MainActor
 final class ActivityTypeOrderSaverTests: XCTestCase {
+    private var personalSaves: [[UUID]] = []
     private var ownedSaves: [(name: String, order: Int)] = []
-    private var sharedSaves: [(name: String, order: Int)] = []
 
     private func makeSaver(
         failOn failingName: String? = nil,
         cancelAfter cancellingName: String? = nil
     ) -> ActivityTypeOrderSaver {
         ActivityTypeOrderSaver(
+            savePersonal: { [unowned self] ids in
+                personalSaves.append(ids)
+            },
             saveOwned: { [unowned self] type, order in
                 if type.name == failingName { throw AppError.saveFailed("boom") }
                 ownedSaves.append((type.name, order))
-                if type.name == cancellingName { withUnsafeCurrentTask { $0?.cancel() } }
-            },
-            saveShared: { [unowned self] type in
-                if type.name == failingName { throw AppError.saveFailed("boom") }
-                sharedSaves.append((type.name, type.listOrder))
                 if type.name == cancellingName { withUnsafeCurrentTask { $0?.cancel() } }
             }
         )
     }
 
+    /// Types as displayed, with owner `listOrder` values 10, 11, 12...
     private func types(_ names: String...) -> [CareKeeper.ActivityType] {
         names.enumerated().map { index, name in
             let type = CareKeeper.ActivityType(name: name)
@@ -33,57 +33,70 @@ final class ActivityTypeOrderSaverTests: XCTestCase {
         }
     }
 
-    private func caree(shared: Bool) -> CareKeeper.Caree {
-        let caree = CareKeeper.Caree(name: "Caree")
-        caree.isShared = shared
-        return caree
+    // MARK: Shared caree
+
+    func testSharedDragSavesThePersonalOrder() {
+        let shown = types("Feed", "Nap", "Walk")
+        let updates = makeSaver().applyMove(shown, fromOffsets: [2], toOffset: 0, isShared: true)
+
+        XCTAssertEqual(personalSaves, [[shown[2].id, shown[0].id, shown[1].id]])
+        XCTAssertTrue(updates.isEmpty, "nothing is left to save to the shared records")
     }
 
-    func testSharedCareeSavesThroughTheSharedPath() async throws {
-        let feed = types("Feed", "Nap")
-        let finished = try await makeSaver().save([(feed[1], 0), (feed[0], 1)], caree: caree(shared: true))
+    func testSharedDragLeavesListOrderUntouched() {
+        let shown = types("Feed", "Nap", "Walk")
+        _ = makeSaver().applyMove(shown, fromOffsets: [2], toOffset: 0, isShared: true)
 
-        XCTAssertTrue(finished)
-        XCTAssertTrue(ownedSaves.isEmpty, "a shared caree must not use the owned-only save")
-        XCTAssertEqual(sharedSaves.map(\.name), ["Nap", "Feed"])
-        XCTAssertEqual(sharedSaves.map(\.order), [0, 1], "the shared save reads the new order from the type")
+        XCTAssertEqual(shown.map(\.listOrder), [10, 11, 12], "the owner's order must not change")
     }
 
-    func testOwnedCareeSavesOnlyTheOrderThroughTheOwnedPath() async throws {
-        let feed = types("Feed", "Nap")
-        let finished = try await makeSaver().save([(feed[1], 0), (feed[0], 1)], caree: caree(shared: false))
+    func testSharedDragMakesNoOwnedSave() async throws {
+        let saver = makeSaver()
+        let updates = saver.applyMove(types("Feed", "Nap"), fromOffsets: [1], toOffset: 0, isShared: true)
+        _ = try await saver.saveOwnedOrder(updates)
+
+        XCTAssertTrue(ownedSaves.isEmpty)
+    }
+
+    // MARK: Owned caree
+
+    func testOwnedDragSetsListOrderAtOnceAndReturnsTheUpdates() {
+        let shown = types("Feed", "Nap", "Walk")
+        let updates = makeSaver().applyMove(shown, fromOffsets: [2], toOffset: 0, isShared: false)
+
+        XCTAssertEqual(shown.map(\.listOrder), [1, 2, 0])
+        XCTAssertEqual(updates.map(\.0.name), ["Walk", "Feed", "Nap"])
+        XCTAssertEqual(updates.map(\.1), [0, 1, 2])
+        XCTAssertTrue(personalSaves.isEmpty, "an owner's drag sets the shared order, not a personal one")
+    }
+
+    func testOwnedSaveWritesEachTypeInOrder() async throws {
+        let saver = makeSaver()
+        let updates = saver.applyMove(types("Feed", "Nap"), fromOffsets: [1], toOffset: 0, isShared: false)
+        let finished = try await saver.saveOwnedOrder(updates)
 
         XCTAssertTrue(finished)
-        XCTAssertTrue(sharedSaves.isEmpty)
         XCTAssertEqual(ownedSaves.map(\.name), ["Nap", "Feed"])
         XCTAssertEqual(ownedSaves.map(\.order), [0, 1])
     }
 
-    func testSetsEachTypesListOrder() async throws {
-        let feed = types("Feed", "Nap")
-        _ = try await makeSaver().save([(feed[1], 0), (feed[0], 1)], caree: caree(shared: false))
-
-        XCTAssertEqual(feed[1].listOrder, 0)
-        XCTAssertEqual(feed[0].listOrder, 1)
-    }
-
-    func testStopsWhenCancelledAndReportsUnfinished() async throws {
-        let feed = types("Feed", "Nap", "Walk")
+    func testOwnedSaveStopsWhenCancelledAndReportsUnfinished() async throws {
         let saver = makeSaver(cancelAfter: "Feed")
-        let finished = try await saver.save([(feed[0], 0), (feed[1], 1), (feed[2], 2)], caree: caree(shared: true))
+        let updates = saver.applyMove(types("Feed", "Nap", "Walk"), fromOffsets: [], toOffset: 0, isShared: false)
+        let finished = try await saver.saveOwnedOrder(updates)
 
         XCTAssertFalse(finished)
-        XCTAssertEqual(sharedSaves.map(\.name), ["Feed"], "a newer drag replaces the rest")
+        XCTAssertEqual(ownedSaves.map(\.name), ["Feed"], "a newer drag replaces the rest")
     }
 
-    func testAFailedSaveStopsAndThrows() async {
-        let feed = types("Feed", "Nap", "Walk")
+    func testOwnedSaveStopsAndThrowsOnFailure() async {
+        let saver = makeSaver(failOn: "Nap")
+        let updates = saver.applyMove(types("Feed", "Nap", "Walk"), fromOffsets: [], toOffset: 0, isShared: false)
         do {
-            _ = try await makeSaver(failOn: "Nap")
-                .save([(feed[0], 0), (feed[1], 1), (feed[2], 2)], caree: caree(shared: true))
+            _ = try await saver.saveOwnedOrder(updates)
             XCTFail("expected the save to throw")
         } catch {
-            XCTAssertEqual(sharedSaves.map(\.name), ["Feed"])
+            XCTAssertEqual(ownedSaves.map(\.name), ["Feed"])
         }
     }
 }

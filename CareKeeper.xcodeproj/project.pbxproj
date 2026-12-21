@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		0160CB3BC2DD02B57E21CF7B /* ActivityTypeOrderSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E48D9A9EB1C2957AAF830D8 /* ActivityTypeOrderSaver.swift */; };
+		042C3FDF4EA1BB6D1F7CEED2 /* ActivityTypeDisplayOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFAFAB0EF0D66783BD1CA083 /* ActivityTypeDisplayOrderTests.swift */; };
+		05A811DDC6609F1A92B10660 /* ActivityTypeDisplayOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93C247A4C38F2F5B9832E48B /* ActivityTypeDisplayOrder.swift */; };
 		07E476CC1FB5FA111AF2DA60 /* CareKeeperWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3F6079C2D611AE02903EA9 /* CareKeeperWidgetBundle.swift */; };
 		08B8FF3C5031A3F49BE3DFAC /* CloudKitRetryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785FA28D76B619F588FF3D80 /* CloudKitRetryService.swift */; };
 		0926CDA6F7CE4E60B34B5A04 /* ShareAcceptanceRefresher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35241BD9DD069F129F57CEBB /* ShareAcceptanceRefresher.swift */; };
@@ -365,6 +367,7 @@
 		8DC51FA60C9EA12EEA25706E /* ShareThumbnailProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareThumbnailProvider.swift; sourceTree = "<group>"; };
 		8FDD5616910469391921CCEB /* CaregiverDisplayNameServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaregiverDisplayNameServiceTests.swift; sourceTree = "<group>"; };
 		909E249A28330C66DACA9391 /* CareeImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeImportService.swift; sourceTree = "<group>"; };
+		93C247A4C38F2F5B9832E48B /* ActivityTypeDisplayOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeDisplayOrder.swift; sourceTree = "<group>"; };
 		96578314089DB5262D6BF105 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		97C3E57DFB34FB3E1A7DDCFA /* CareeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeListView.swift; sourceTree = "<group>"; };
 		9848D72C9BBFC2CAB5E6D661 /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
@@ -413,6 +416,7 @@
 		DC3C92BA7C6FAC2EA172D01D /* AppError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppError.swift; sourceTree = "<group>"; };
 		DDE8BCCF8FCA731979DE764C /* CrownValueScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueScale.swift; sourceTree = "<group>"; };
 		DED05DD2188ACDFC8B05CE91 /* ActivityTypeIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeIconView.swift; sourceTree = "<group>"; };
+		DFAFAB0EF0D66783BD1CA083 /* ActivityTypeDisplayOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeDisplayOrderTests.swift; sourceTree = "<group>"; };
 		E16FBE8C16D3C0D2B5A0DD7F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E21B55A9589D73C23AF0442C /* DeepLinkRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouterTests.swift; sourceTree = "<group>"; };
 		E93D6D14A160A0351CA05166 /* CareeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeDetailView.swift; sourceTree = "<group>"; };
@@ -467,6 +471,7 @@
 				FCB952CA505A1C8479385621 /* ActivityListPaginationTests.swift */,
 				D283FCFD5C9A7F7537A4A68D /* ActivityReminderMetadataTests.swift */,
 				B9427CFA7993E809BA9C6AD5 /* ActivityTests.swift */,
+				DFAFAB0EF0D66783BD1CA083 /* ActivityTypeDisplayOrderTests.swift */,
 				D223C2ACF72D9E8172A46E25 /* ActivityTypeOrderSaverTests.swift */,
 				660ADAE1E88FE358F29E63FB /* ActivityTypeOrderServiceTests.swift */,
 				F7FC66039C53C043A170CDEB /* ActivityTypeTests.swift */,
@@ -798,6 +803,7 @@
 		EFBFFC1BB70256B45C4DB649 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				93C247A4C38F2F5B9832E48B /* ActivityTypeDisplayOrder.swift */,
 				3E48D9A9EB1C2957AAF830D8 /* ActivityTypeOrderSaver.swift */,
 				2D69D12BB2B319DB9209C09C /* CancellationErrors.swift */,
 				CD7D36821368CA28F045AC5E /* CareeExportService.swift */,
@@ -1086,6 +1092,7 @@
 				F01CF68E28DF1D0755D2F472 /* ActivityReminderMetadataStore.swift in Sources */,
 				4D990DB2DB02F1A66DBA5C6B /* ActivityRowView.swift in Sources */,
 				2C10919F9EC1E6254D54F93B /* ActivityType.swift in Sources */,
+				05A811DDC6609F1A92B10660 /* ActivityTypeDisplayOrder.swift in Sources */,
 				88AADE3324C37848C70CE9CB /* ActivityTypeEditView.swift in Sources */,
 				EA293094D4ABC52691EAE9FA /* ActivityTypeIconView.swift in Sources */,
 				0160CB3BC2DD02B57E21CF7B /* ActivityTypeOrderSaver.swift in Sources */,
@@ -1189,6 +1196,7 @@
 				2A644DC452002968F6029206 /* ActivityReminderMetadataTests.swift in Sources */,
 				406E8C951037236B6E9AE368 /* ActivityTests.swift in Sources */,
 				30EDBCDDE1471F92D6A2F9CA /* ActivityType.swift in Sources */,
+				042C3FDF4EA1BB6D1F7CEED2 /* ActivityTypeDisplayOrderTests.swift in Sources */,
 				30828FB120657A31A3212AE8 /* ActivityTypeOrderSaverTests.swift in Sources */,
 				CC1168F1FFEA1B24E03690EC /* ActivityTypeOrderService.swift in Sources */,
 				B33C9A9728760B2978DD14DC /* ActivityTypeOrderServiceTests.swift in Sources */,

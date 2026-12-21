@@ -46,6 +46,8 @@ struct CareeDetailView: View {
     @State private var isLoadingSharedCaree = false
 
     @StateObject private var syncService = CloudKitSyncService()
+    /// A participant's personal activity type order (shared carees only).
+    @ObservedObject private var activityTypeOrder = ActivityTypeOrderService.shared
     @StateObject private var notificationPrefs = UserNotificationPreferences.shared
     @StateObject private var notificationService = UserNotificationService.shared
 
@@ -111,7 +113,7 @@ struct CareeDetailView: View {
 
                     Section(header: activityTypesSectionHeader) {
                         if !caree.sortedActivityTypes.isEmpty {
-                            ForEach(caree.sortedActivityTypes) { activityType in
+                            ForEach(activityTypeOrder.sortedActivityTypes(for: caree)) { activityType in
                                 ActivityTypeRowView(activityType: activityType)
                                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                         Button(role: .destructive) {
@@ -265,6 +267,10 @@ struct CareeDetailView: View {
                 isLoadingSharedCaree = false
             }
 
+            if resolvedCaree?.isShared == true {
+                await activityTypeOrder.refresh(careeID: careeID)
+            }
+
             if let caree = self.resolvedCaree {
                 await checkSyncStatus(for: caree)
             }
@@ -387,20 +393,34 @@ struct CareeDetailView: View {
     private func moveActivityTypes(from source: IndexSet, to destination: Int) {
         guard let caree = resolvedCaree else { return }
 
-        var updatedActivityTypes = caree.sortedActivityTypes
-        updatedActivityTypes.move(fromOffsets: source, toOffset: destination)
-
-        for (index, activityType) in updatedActivityTypes.enumerated() {
-            activityType.listOrder = index
-        }
+        // Index into the list exactly as shown (personal order on a shared caree).
+        let updates = activityTypeOrderSaver(for: caree).applyMove(
+            activityTypeOrder.sortedActivityTypes(for: caree),
+            fromOffsets: source,
+            toOffset: destination,
+            isShared: caree.isShared
+        )
+        // A shared caree's order is personal and already saved; nothing to send to CloudKit.
+        guard !updates.isEmpty else { return }
 
         reorderTask?.cancel()
         reorderTask = Task {
-            await persistActivityTypeOrder(
-                updates: updatedActivityTypes.map { ($0, $0.listOrder) },
-                caree: caree
-            )
+            await persistActivityTypeOrder(updates: updates, caree: caree)
         }
+    }
+
+    private func activityTypeOrderSaver(for caree: Caree) -> ActivityTypeOrderSaver {
+        let service = cloudKitService
+        let personalOrder = activityTypeOrder
+        let careeID = caree.id
+        return ActivityTypeOrderSaver(
+            savePersonal: { ids in
+                personalOrder.setOrder(ids, for: careeID)
+            },
+            saveOwned: { activityType, order in
+                try await service.updateActivityType(activityType, caree: caree, listOrder: order)
+            }
+        )
     }
 
     private func headerSection(for caree: Caree) -> some View {
@@ -447,21 +467,8 @@ struct CareeDetailView: View {
     ) async {
         guard !updates.isEmpty else { return }
 
-        let service = cloudKitService
-        let saver = ActivityTypeOrderSaver(
-            saveOwned: { activityType, order in
-                try await service.updateActivityType(activityType, caree: caree, listOrder: order)
-            },
-            saveShared: { activityType in
-                guard let sharedService = service.sharedDataService else {
-                    throw AppError.invalidInput("Shared data service not configured")
-                }
-                try await sharedService.updateActivityType(activityType, caree: caree)
-            }
-        )
-
         do {
-            guard try await saver.save(updates, caree: caree) else { return }
+            guard try await activityTypeOrderSaver(for: caree).saveOwnedOrder(updates) else { return }
 
             if let cache = cloudKitService.cacheService {
                 await cache.refreshPublishedProperties()
@@ -625,6 +632,7 @@ struct CareeDetailView: View {
             await sharedRecordsService.fetchSharedCarees()
             resolvedCaree = resolveCareeFromCache()
             isLoadingSharedCaree = false
+            await activityTypeOrder.refresh(careeID: caree.id)
         } else {
             do {
                 try await cloudKitService.refreshOwnedCareesFromCloudKit()
