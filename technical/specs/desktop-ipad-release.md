@@ -589,13 +589,25 @@ these on its own.
     time. Expected: Carees tab, the caree's detail, then the activity sheet. With an
     unknown `activityID`: the caree's detail, no sheet. On a device, have a second
     account log an activity on a shared caree and tap the real notification.
-- [ ] Fix activity type reorder saving: a cancelled save is not an error, and leaving
+- [x] Fix activity type reorder saving: a cancelled save is not an error, and leaving
       the screen does not abandon a save
   - branch: `impl/activity-type-reorder-save`
-  - status: `claimed`
+  - status: `complete`
+  - result: New CancellationErrors.isCancellation (CancellationError,
+    CKError.operationCancelled, URLError.cancelled, wrapped underlying) with 8 unit tests.
+    CloudKitDataService.updateActivityType rethrows a cancellation without setting
+    syncStatus to failed; CareeDetailView.persistActivityTypeOrder returns quietly on
+    cancellation; the cancel on disappear is removed, so only a newer drag replaces a
+    save. 153/153 CareKeeperTests pass; lint clean. Not exercised in a simulator: reaching
+    the cancellation needs a working CloudKit account (without one every save fails at
+    once with an account error). Owner check: on a signed-in device, drag activity types
+    several times quickly, then tap Back at once; expect no alert, the sync indicator not
+    red, and the final order present after a pull to refresh.
 - [ ] Add `CareeOrderService` in `Shared/Services`: the personal order as a list of caree
       IDs, cached locally and synced to `CD_UserSettings/careeOrder`, with the ordering
       and move rules as unit-tested pure functions
+  - branch: `impl/caree-order-service`
+  - status: `claimed`
 - [ ] Order the iPhone caree list by the personal order and let any row be moved, owned
       or shared; stop writing `CD_listOrder` on reorder and remove the per-caree save
 - [ ] Apply the personal order on the watch in `WatchDataProvider.loadCarees`, with an
@@ -719,3 +731,13 @@ Found while implementing; outside the task in hand, so recorded here rather than
   `Cache.store` in the app group with fixed fixture data (a throwaway test writes it; not
   committed). With no account the app shows a "This request requires an authenticated
   account" alert at launch, which the checks dismiss.
+- **Suspected: activity types on a shared caree cannot be reordered (read from the code,
+  not reproduced).** `CareeDetailView.persistActivityTypeOrder` calls
+  `CloudKitDataService.updateActivityType(_:caree:…:isShared:)`, which throws
+  `AppError.invalidInput("updateActivityType for shared records is not supported here. Use
+  CloudKitSharedDataService.")` when `isShared` is true. A participant who reorders a
+  shared caree's activity types should therefore get "Failed to update activity type
+  order" every time, and the order reverts on refresh. The fix would route shared
+  carees through `CloudKitSharedDataService.updateActivityType`; left alone here because
+  it is outside the reorder-cancellation task. Needs a shared caree on a signed-in device
+  to confirm.
