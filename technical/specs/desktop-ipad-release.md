@@ -737,11 +737,26 @@ these on its own.
     One app-group defaults key holds every caree's order; saves are debounced and
     serialized per caree; a refresh is skipped while that caree's save is pending and
     ignored if a local change happened meanwhile. No CloudKit schema change.
-- [ ] iPhone: on a shared caree, show the personal order on the caree screen, the Track
+- [x] iPhone: on a shared caree, show the personal order on the caree screen, the Track
       Activity picker and the activity list filter, and save a drag as the personal
       order; owned carees unchanged
   - branch: `impl/activity-type-order-iphone`
-  - status: `claimed`
+  - status: `complete`
+  - result: `ActivityTypeOrderSaver` is now the drag decision (shared: `savePersonal`, no
+    `listOrder` change, nothing for CloudKit; owned: today's owned save) and
+    `ActivityTypeDisplayOrder` the display rule (owned carees return
+    `sortedActivityTypes` as is); 12 unit tests, written first. `CareeDetailView` (list
+    and drag on the same list), `TrackActivityView` and `ActivityListView` (filter) show
+    the personal order; it refreshes when a shared caree opens and on pull to refresh.
+    223/223 CareKeeperTests pass; lint clean. Simulator (iPhone 16 Pro, iOS 18.6, seeded
+    shared caree Charlie with Meds, Bath): dragging Bath up gave no alert, held through
+    pull to refresh and a relaunch, and the Track Activity picker and filter menu showed
+    Bath, Meds; the shared types' `listOrder` in the cache store stayed Meds 0, Bath 1;
+    the personal order was in the app group defaults and its CloudKit save was attempted
+    (failed only for lack of an account). Owned caree: a drag still saves to the owned
+    records (same "Failed to update activity type order" alert without an account), and
+    all nine baseline screens are pixel-identical before and after. Not exercised: the
+    CloudKit round trip (owner checklist).
   - plan: display goes through a helper gated on `caree.isShared` (owned carees return
     `sortedActivityTypes` untouched); `ActivityTypeOrderSaver` becomes the drag decision
     (shared: personal order, no CloudKit write, no `listOrder` change; owned: today's
