@@ -6,12 +6,12 @@ enum ReminderDateValidationError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .dueDateInPast:
-            return NSLocalizedString("Reminder time must be in the future.", comment: "Reminder validation error")
+            NSLocalizedString("Reminder time must be in the future.", comment: "Reminder validation error")
         }
     }
 }
 
-struct ReminderDateValidator {
+enum ReminderDateValidator {
     static func validate(dueDate: Date, now: Date = Date()) throws {
         if dueDate < now {
             throw ReminderDateValidationError.dueDateInPast

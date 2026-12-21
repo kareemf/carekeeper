@@ -8,15 +8,15 @@ struct ActivityDetailView: View {
 
     let activityID: UUID
 
-    // Use unified API from CloudKitDataService
+    /// Use unified API from CloudKitDataService
     @EnvironmentObject private var cloudKitService: CloudKitDataService
 
-    // Get cache service from shared CloudKitDataService
+    /// Get cache service from shared CloudKitDataService
     private var cacheService: LocalCacheService? {
         cloudKitService.cacheService
     }
 
-    // Get the specific activity from cache
+    /// Get the specific activity from cache
     private var activity: Activity? {
         guard let cacheService else { return nil }
         // Search through all cached carees (owned + shared) for the activity
@@ -238,7 +238,7 @@ struct ActivityDetailView: View {
     }
 
     private func reminderSection(for activity: Activity) -> some View {
-        return Section {
+        Section {
             if isEditing {
                 Toggle(NSLocalizedString("Set Reminder", comment: "Reminder toggle"), isOn: $reminderEnabled.animation())
                     .onChange(of: reminderEnabled) { _, newValue in
@@ -312,7 +312,6 @@ struct ActivityDetailView: View {
         }
     }
     
-    @ViewBuilder
     private func locationSection(for activity: Activity) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(NSLocalizedString("Location", comment: "Location section title"))

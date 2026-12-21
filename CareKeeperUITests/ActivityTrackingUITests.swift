@@ -34,7 +34,7 @@ final class ActivityTrackingUITests: XCTestCase {
 
     // MARK: - Track Basic Activity Tests
 
-    func testTrackBasicActivity() throws {
+    func testTrackBasicActivity() {
         prepareForTracking()
 
         // Tap Track Activity button
@@ -57,7 +57,7 @@ final class ActivityTrackingUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Test Caree"].waitForExistence(timeout: 2))
     }
 
-    func testTrackActivityWithQuantity() throws {
+    func testTrackActivityWithQuantity() {
         // Setup with quantity-enabled activity type
         prepareForTracking(activityTypeName: "Bottle")
 
@@ -101,7 +101,7 @@ final class ActivityTrackingUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Test Caree"].waitForExistence(timeout: 2))
     }
 
-    func testTrackActivityWithNotes() throws {
+    func testTrackActivityWithNotes() {
         prepareForTracking()
 
         // Tap Track Activity button
@@ -128,7 +128,7 @@ final class ActivityTrackingUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Test Caree"].waitForExistence(timeout: 2))
     }
 
-    func testTrackActivityWithEmptyQuantityAllowed() throws {
+    func testTrackActivityWithEmptyQuantityAllowed() {
         // Setup with quantity-enabled activity type
         prepareForTracking(activityTypeName: "Bottle")
 
@@ -163,7 +163,7 @@ final class ActivityTrackingUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Test Caree"].waitForExistence(timeout: 2))
     }
 
-    func testCancelTrackActivity() throws {
+    func testCancelTrackActivity() {
         prepareForTracking()
 
         // Tap Track Activity button
@@ -185,7 +185,7 @@ final class ActivityTrackingUITests: XCTestCase {
 
     // MARK: - View Activities Tests
 
-    func testViewActivitiesList() throws {
+    func testViewActivitiesList() {
         prepareForTracking()
 
         // Track an activity first
@@ -203,7 +203,7 @@ final class ActivityTrackingUITests: XCTestCase {
         }
     }
 
-    func testDeleteActivityWithConfirmation() throws {
+    func testDeleteActivityWithConfirmation() {
         prepareForTracking()
 
         // Track an activity
@@ -235,7 +235,7 @@ final class ActivityTrackingUITests: XCTestCase {
         }
     }
 
-    func testCancelDeleteActivity() throws {
+    func testCancelDeleteActivity() {
         prepareForTracking()
 
         // Track an activity
@@ -272,7 +272,7 @@ final class ActivityTrackingUITests: XCTestCase {
 
     // MARK: - Date/Time Tests
 
-    func testTrackActivityWithCustomDateTime() throws {
+    func testTrackActivityWithCustomDateTime() {
         prepareForTracking()
 
         // Tap Track Activity button

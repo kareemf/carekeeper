@@ -222,10 +222,10 @@ class CloudKitSharedRecordsService: ObservableObject {
             let careeName = careeRecord["CD_name"] as? String ?? "Unknown"
 
             var activityTypeName = "Activity"
-            if let activityTypeRef = record["CD_activityType"] as? CKRecord.Reference {
-                if let activityTypeRecord = try? await database.record(for: activityTypeRef.recordID) {
-                    activityTypeName = activityTypeRecord["CD_name"] as? String ?? "Activity"
-                }
+            if let activityTypeRef = record["CD_activityType"] as? CKRecord.Reference,
+               let activityTypeRecord = try? await database.record(for: activityTypeRef.recordID)
+            {
+                activityTypeName = activityTypeRecord["CD_name"] as? String ?? "Activity"
             }
 
             let creatorDisplayName = record["CD_creatorDisplayName"] as? String ?? "A caregiver"
@@ -287,7 +287,8 @@ class CloudKitSharedRecordsService: ObservableObject {
                     newActivityRecords.append(record)
                 }
             case let .failure(error):
-                self.logger.warning("⚠️ Failed record change for \(recordID.recordName, privacy: .public): \(error.localizedDescription)")
+                self.logger
+                    .warning("⚠️ Failed record change for \(recordID.recordName, privacy: .public): \(error.localizedDescription)")
             }
         }
 
@@ -509,7 +510,7 @@ class CloudKitSharedRecordsService: ObservableObject {
                 }
             }
 
-            if zonesWithChanges.isEmpty && !force {
+            if zonesWithChanges.isEmpty, !force {
                 await MainActor.run {
                     self.isLoading = false
                 }
@@ -962,7 +963,10 @@ class CloudKitSharedRecordsService: ObservableObject {
                 logger.warning("⚠️ Change token expired for zone \(zoneID.zoneName, privacy: .public); clearing token")
                 changeTokenStore.clear(for: zoneID)
             } else {
-                logger.warning("⚠️ Change check failed for zone \(zoneID.zoneName, privacy: .public); forcing full fetch: \(error.localizedDescription)")
+                logger
+                    .warning(
+                        "⚠️ Change check failed for zone \(zoneID.zoneName, privacy: .public); forcing full fetch: \(error.localizedDescription)"
+                    )
             }
             return SharedZoneChangeCheckResult(needsFetch: true, token: nil)
         }
@@ -971,7 +975,6 @@ class CloudKitSharedRecordsService: ObservableObject {
         let needsBaseline = config.previousServerChangeToken == nil || latestToken == nil
         return SharedZoneChangeCheckResult(needsFetch: hasChanges || needsBaseline, token: latestToken)
     }
-
 
     private func cloneCareeForCaching(_ caree: Caree, isShared: Bool) -> Caree {
         let clone = Caree(name: caree.name, image: caree.image, listOrder: caree.listOrder)

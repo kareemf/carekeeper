@@ -7,10 +7,9 @@ struct SharingView: View {
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var cloudKitService: CloudKitDataService
 
-    // Populated via dual publisher: subscribes to cacheService becoming available
-    // AND to cacheService.myCarees changes (handles nil cacheService at view init)
+    /// Populated via dual publisher: subscribes to cacheService becoming available
+    /// AND to cacheService.myCarees changes (handles nil cacheService at view init)
     @State private var myCarees: [Caree] = []
-
 
     @StateObject private var displayNameService = CaregiverDisplayNameService.shared
 
@@ -20,15 +19,15 @@ struct SharingView: View {
     @State private var isInitialLoad = true
     @State private var isRefreshingShares = false
 
-    // Cache of CKShare by Caree.id so UI can compute synchronously
+    /// Cache of CKShare by Caree.id so UI can compute synchronously
     @State private var sharesByCareeID: [UUID: CKShare] = [:]
 
     private let sharingService = CloudKitSharingService()
     
-    // Service for fetching shared records
+    /// Service for fetching shared records
     @EnvironmentObject private var sharedRecordsService: CloudKitSharedRecordsService
     
-    // Combined list of all carees (private + shared)
+    /// Combined list of all carees (private + shared)
     private var allCarees: [Caree] {
         myCarees + sharedRecordsService.sharedCarees
     }
@@ -198,7 +197,7 @@ struct SharingView: View {
             await refreshShares()
             isInitialLoad = false
         }
-        .onReceive(cloudKitService.$cacheService.compactMap { $0 }) { cache in
+        .onReceive(cloudKitService.$cacheService.compactMap(\.self)) { cache in
             myCarees = cache.myCarees.sorted { $0.listOrder < $1.listOrder }
         }
         .onReceive(
@@ -315,7 +314,7 @@ private struct SharedByMeRowView: View {
             if let imageData = caree.image, let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
+                    .scaledToFill()
                     .frame(width: 50, height: 50)
                     .clipShape(Circle())
             } else {
@@ -330,11 +329,16 @@ private struct SharedByMeRowView: View {
 
                 if let share {
                     let participantCount = sharingService.fetchParticipants(for: share).count
-                    Text(participantCount == 1
-                        ? NSLocalizedString("1 person", comment: "Participant count singular")
-                        : String(format: NSLocalizedString("%d people", comment: "Participant count plural"), participantCount))
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                    Text(
+                        participantCount == 1
+                            ? NSLocalizedString("1 person", comment: "Participant count singular")
+                            : String(
+                                format: NSLocalizedString("%d people", comment: "Participant count plural"),
+                                participantCount
+                            )
+                    )
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
                 }
             }
 
@@ -353,7 +357,7 @@ private struct SharedWithMeRowView: View {
             if let imageData = caree.image, let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
+                    .scaledToFill()
                     .frame(width: 50, height: 50)
                     .clipShape(Circle())
             } else {

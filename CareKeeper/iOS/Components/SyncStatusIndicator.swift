@@ -3,21 +3,19 @@ import SwiftUI
 struct SyncStatusIndicator: View {
     @State private var isRetrying = false
 
-    // Access shared monitor - SwiftUI will track @Observable changes
+    /// Access shared monitor - SwiftUI will track @Observable changes
     private let syncMonitor = CloudKitSyncMonitor.shared
 
     var body: some View {
-        Group {
-            switch syncMonitor.status {
-            case .idle:
-                EmptyView()
+        switch syncMonitor.status {
+        case .idle:
+            EmptyView()
 
-            case .syncing, .checking:
-                syncingView
+        case .syncing, .checking:
+            syncingView
 
-            case .offline, .accountIssue:
-                issueView
-            }
+        case .offline, .accountIssue:
+            issueView
         }
     }
 

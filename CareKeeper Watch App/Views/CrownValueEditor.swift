@@ -350,7 +350,7 @@ struct ValueSummaryRow: View {
     let title: String
     let systemImage: String
     let value: String
-    var detail: String? = nil
+    var detail: String?
 
     var body: some View {
         HStack(spacing: 6) {

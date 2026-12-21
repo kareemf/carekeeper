@@ -26,16 +26,14 @@ struct CloudKitSyncStatusView: View {
     }
 
     var body: some View {
-        Group {
-            if isChecking {
-                ProgressView()
-                    .scaleEffect(size.scale)
-            } else if let isSynced {
-                Image(systemName: isSynced ? "icloud.and.arrow.up.fill" : "icloud.slash")
-                    .foregroundColor(isSynced ? .white : .gray.opacity(0.3))
-                    .font(size.font)
-                    .help(isSynced ? "Synced to iCloud" : "Not synced to iCloud")
-            }
+        if isChecking {
+            ProgressView()
+                .scaleEffect(size.scale)
+        } else if let isSynced {
+            Image(systemName: isSynced ? "icloud.and.arrow.up.fill" : "icloud.slash")
+                .foregroundColor(isSynced ? .white : .gray.opacity(0.3))
+                .font(size.font)
+                .help(isSynced ? "Synced to iCloud" : "Not synced to iCloud")
         }
     }
 }

@@ -10,7 +10,7 @@ extension Notification.Name {
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private let logger = AppLogger.sharing
-    // @see https://developer.apple.com/documentation/coredata/accepting-share-invitations-in-a-swiftui-app
+    /// @see https://developer.apple.com/documentation/coredata/accepting-share-invitations-in-a-swiftui-app
     func windowScene(
         _ windowScene: UIWindowScene,
         userDidAcceptCloudKitShareWith cloudKitShareMetadata: CKShare.Metadata
@@ -33,8 +33,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    // Wrap CKContainer.accept in async/await.
-    // @see https://developer.apple.com/documentation/uikit/uicloudsharingcontroller
+    /// Wrap CKContainer.accept in async/await.
+    /// @see https://developer.apple.com/documentation/uikit/uicloudsharingcontroller
     private func acceptShare(with metadata: CKShare.Metadata, in container: CKContainer) async throws -> CKShare {
         try await withCheckedThrowingContinuation { continuation in
             container.accept(metadata) { acceptedShare, error in

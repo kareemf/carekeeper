@@ -149,15 +149,15 @@ struct ShareParticipantsView: View {
     private func participantPermissionText(_ participant: CKShare.Participant) -> String {
         switch participant.permission {
         case .readOnly:
-            return NSLocalizedString("Read only", comment: "Permission: read only")
+            NSLocalizedString("Read only", comment: "Permission: read only")
         case .readWrite:
-            return NSLocalizedString("Can edit", comment: "Permission: can edit")
+            NSLocalizedString("Can edit", comment: "Permission: can edit")
         case .none:
-            return NSLocalizedString("No access", comment: "Permission: no access")
+            NSLocalizedString("No access", comment: "Permission: no access")
         case .unknown:
-            return NSLocalizedString("Unknown", comment: "Permission: unknown")
+            NSLocalizedString("Unknown", comment: "Permission: unknown")
         @unknown default:
-            return NSLocalizedString("Unknown", comment: "Permission: unknown")
+            NSLocalizedString("Unknown", comment: "Permission: unknown")
         }
     }
 

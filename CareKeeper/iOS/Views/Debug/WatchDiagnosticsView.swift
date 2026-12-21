@@ -108,7 +108,6 @@ struct WatchDiagnosticsView: View {
         }
     }
 
-    @ViewBuilder
     private func diagnosticRow(_ file: DiagnosticFile) -> some View {
         Button {
             shareItem = ShareItem(url: file.url)

@@ -88,6 +88,8 @@ final class ActivityListPaginationTests: XCTestCase {
         excludeIDs: Set<UUID> = [],
         limit: Int = 10
     ) throws -> [Activity] {
+        // #Predicate cannot expand inside an if-expression, so keep plain assignments here.
+        // swiftformat:disable conditionalAssignment
         let predicate: Predicate<Activity>
 
         if let typeID = activityTypeID, let cursorDate {
@@ -111,6 +113,7 @@ final class ActivityListPaginationTests: XCTestCase {
                 activity.caree?.id == careeID
             }
         }
+        // swiftformat:enable conditionalAssignment
 
         var fetch = FetchDescriptor<Activity>(
             predicate: predicate,
@@ -121,7 +124,7 @@ final class ActivityListPaginationTests: XCTestCase {
         let page = try modelContext.fetch(fetch)
 
         // Filter out already-loaded activities (simulating deduplication)
-        return page.filter { !excludeIDs.contains($0.id) }.prefix(limit).map { $0 }
+        return page.filter { !excludeIDs.contains($0.id) }.prefix(limit).map(\.self)
     }
 
     // MARK: - Initial Page Tests

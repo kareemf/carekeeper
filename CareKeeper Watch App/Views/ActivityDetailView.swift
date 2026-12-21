@@ -647,8 +647,8 @@ struct ActivityDetailView: View {
                     Image(systemName: reminderInfo.deviceSymbolName)
                     Text(reminderInfo.relativeText)
                 }
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                .font(.caption)
+                .foregroundColor(.secondary)
             }
             if isPhoneReminderReadOnly {
                 Text("Created on iPhone. Edit that reminder from your phone.")
@@ -728,7 +728,7 @@ struct ActivityDetailView: View {
         let scheduler = ReminderScheduler.shared
         let previousIdentifier = originalActivity.reminderIdentifier
 
-        if originalActivity.reminderSource == .phone && originalActivity.reminderDueDate != nil {
+        if originalActivity.reminderSource == .phone, originalActivity.reminderDueDate != nil {
             updatedActivity.reminderIdentifier = originalActivity.reminderIdentifier
             updatedActivity.reminderDueDate = originalActivity.reminderDueDate
             updatedActivity.reminderSourceRawValue = originalActivity.reminderSourceRawValue
@@ -742,9 +742,8 @@ struct ActivityDetailView: View {
             }
 
             let dueDate = clampedReminderDueDate()
-            let result: (identifier: String, dueDate: Date)
-            if let previousIdentifier {
-                result = try await scheduler.updateReminder(
+            let result: (identifier: String, dueDate: Date) = if let previousIdentifier {
+                try await scheduler.updateReminder(
                     identifier: previousIdentifier,
                     careeName: careeName(for: originalActivity),
                     activityTypeName: activityTypeName(for: originalActivity),
@@ -752,7 +751,7 @@ struct ActivityDetailView: View {
                     note: originalActivity.notes
                 )
             } else {
-                result = try await scheduler.scheduleReminder(
+                try await scheduler.scheduleReminder(
                     careeName: careeName(for: originalActivity),
                     activityTypeName: activityTypeName(for: originalActivity),
                     dueDate: dueDate,

@@ -16,7 +16,7 @@ struct CareeListView: View {
     @EnvironmentObject private var cloudKitService: CloudKitDataService
     @EnvironmentObject private var sharedRecordsService: CloudKitSharedRecordsService
 
-    // Cache service from cloudKitService (already initialized at app level)
+    /// Cache service from cloudKitService (already initialized at app level)
     private var cacheService: LocalCacheService? {
         cloudKitService.cacheService
     }
@@ -81,14 +81,14 @@ struct CareeListView: View {
         }
     }
 
-    // Combined list of all carees - updated when cache changes
+    /// Combined list of all carees - updated when cache changes
     @State private var allCarees: [Caree] = []
 
-    // Loading coordination
+    /// Loading coordination
     @State private var initialLoading = true
 
-    // Show full-screen loading only on initial load when cache is empty
-    // Otherwise, show cached content and refresh in background
+    /// Show full-screen loading only on initial load when cache is empty
+    /// Otherwise, show cached content and refresh in background
     private var isLoadingCombined: Bool {
         // Only show full-screen loading if:
         // 1. Initial load is happening, AND
@@ -245,19 +245,18 @@ struct CareeListView: View {
         }
     }
 
+    @ViewBuilder
     private var deleteConfirmationButtons: some View {
-        Group {
-            Button(deleteConfirmationPrimaryButtonTitle, role: .destructive) {
-                if let offsets = careeToDelete {
-                    Task { @MainActor in
-                        await deleteCarees(offsets: offsets)
-                        careeToDelete = nil
-                    }
+        Button(deleteConfirmationPrimaryButtonTitle, role: .destructive) {
+            if let offsets = careeToDelete {
+                Task { @MainActor in
+                    await deleteCarees(offsets: offsets)
+                    careeToDelete = nil
                 }
             }
-            Button(NSLocalizedString("Cancel", comment: "Cancel button"), role: .cancel) {
-                careeToDelete = nil
-            }
+        }
+        Button(NSLocalizedString("Cancel", comment: "Cancel button"), role: .cancel) {
+            careeToDelete = nil
         }
     }
 

@@ -41,9 +41,11 @@ struct CareeShareButton: View {
                 ProgressView()
                     .scaleEffect(0.8)
             } else {
-                Image(systemName: isShared
-                    ? "person.crop.circle.badge.checkmark"
-                    : "square.and.arrow.up")
+                Image(
+                    systemName: isShared
+                        ? "person.crop.circle.badge.checkmark"
+                        : "square.and.arrow.up"
+                )
             }
         }
         .disabled(isLoading)

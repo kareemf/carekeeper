@@ -8,7 +8,7 @@ class CareeImportService: ObservableObject {
     private let cloudKitService: CloudKitDataService
     private let logger = AppLogger.cloudkit
 
-    // Progress tracking
+    /// Progress tracking
     @Published var progress: ImportProgress = .idle
 
     init(cloudKitService: CloudKitDataService) {

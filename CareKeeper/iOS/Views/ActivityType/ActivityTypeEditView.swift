@@ -16,7 +16,7 @@ struct ActivityTypeEditView: View {
     @State private var isSaving: Bool = false
     @FocusState private var isNameFieldFocused: Bool
 
-    // Use unified API from CloudKitDataService
+    /// Use unified API from CloudKitDataService
     @EnvironmentObject private var cloudKitService: CloudKitDataService
 
     private var isEditing: Bool { activityType != nil }
@@ -60,9 +60,11 @@ struct ActivityTypeEditView: View {
                     Toggle(NSLocalizedString("Track location", comment: "Track location toggle"), isOn: $hasLocation)
                 }
             }
-            .navigationTitle(isEditing ?
-                NSLocalizedString("Edit Activity Type", comment: "Edit activity type title") :
-                NSLocalizedString("Add Activity Type", comment: "Add activity type title"))
+            .navigationTitle(
+                isEditing ?
+                    NSLocalizedString("Edit Activity Type", comment: "Edit activity type title") :
+                    NSLocalizedString("Add Activity Type", comment: "Add activity type title")
+            )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {

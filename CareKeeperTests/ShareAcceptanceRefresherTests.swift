@@ -3,7 +3,7 @@ import XCTest
 
 @MainActor
 final class ShareAcceptanceRefresherTests: XCTestCase {
-    func testRefreshStopsAfterNewCareeArrives() async throws {
+    func testRefreshStopsAfterNewCareeArrives() async {
         let sharedService = MockSharedCareeService()
         let cacheService = MockCacheRefreshingService()
         let center = NotificationCenter()

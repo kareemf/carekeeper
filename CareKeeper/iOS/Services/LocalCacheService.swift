@@ -27,7 +27,7 @@ class LocalCacheService: ObservableObject {
     private var pendingRefresh = false
     private let refreshDebounceInterval: TimeInterval = 0.25
 
-    // Batching state
+    /// Batching state
     private var batchDepth: Int = 0
 
     // MARK: - Initialization
@@ -386,18 +386,18 @@ class LocalCacheService: ObservableObject {
         try modelContext.save()
         scheduleRefresh(reason: "updateReminderMetadata")
 
-       do {
-           if identifier != nil || dueDate != nil || source != nil {
+        do {
+            if identifier != nil || dueDate != nil || source != nil {
                 let metadata = ActivityReminderMetadata(
                     activityID: activityID,
                     reminderDueDate: dueDate,
                     reminderSource: source,
                     ekReminderIdentifier: identifier
                 )
-               try await reminderMetadataStore.save(metadata: metadata)
-           } else {
-               await reminderMetadataStore.deleteMetadata(for: activityID)
-           }
+                try await reminderMetadataStore.save(metadata: metadata)
+            } else {
+                await reminderMetadataStore.deleteMetadata(for: activityID)
+            }
         } catch {
             logger
                 .error(
@@ -623,7 +623,7 @@ class LocalCacheService: ObservableObject {
     // MARK: - Helpers
 
     private func arraysEqualByID<T: AnyObject>(lhs: [T], rhs: [T]) -> Bool {
-        // All three models have a stable UUID id; cast dynamically
+        /// All three models have a stable UUID id; cast dynamically
         func id(of obj: AnyObject) -> UUID? {
             if let c = obj as? Caree { return c.id }
             if let a = obj as? Activity { return a.id }

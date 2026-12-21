@@ -16,7 +16,7 @@ final class ActivityType {
     var lastSyncedAt: Date? // Last time this record was synced from CloudKit
     var cloudKitRecordID: String? // CloudKit record ID for tracking
 
-    // Relationships
+    /// Relationships
     var caree: Caree?
 
     @Relationship(deleteRule: .cascade, inverse: \Activity.activityType)
@@ -89,8 +89,8 @@ private extension PropertyUpdatable {
 }
 
 extension ActivityType: PropertyUpdatable {
-    // Only include scalar fields you want to copy during a sync/update.
-    // Exclude identity, relationships, and cache metadata.
+    /// Only include scalar fields you want to copy during a sync/update.
+    /// Exclude identity, relationships, and cache metadata.
     static let scalarUpdaters: [(ActivityType, ActivityType) -> Void] = [
         makeUpdater(\.name),
         makeUpdater(\.icon),

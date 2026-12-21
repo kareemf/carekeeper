@@ -716,7 +716,11 @@ class CloudKitDataService: ObservableObject {
                 let cachedActivityTypes = cacheService.getCachedActivityTypes(for: cachedCaree)
                 if let cachedActivityType = cachedActivityTypes.first(where: { $0.id == activityType.id }) {
                     do {
-                        try await cacheService.cacheActivity(syncedActivity, for: cachedCaree, activityTypeID: cachedActivityType.id)
+                        try await cacheService.cacheActivity(
+                            syncedActivity,
+                            for: cachedCaree,
+                            activityTypeID: cachedActivityType.id
+                        )
                         logger.debug("✅ Activity \(syncedActivity.id) cached locally (pending retained until next refresh)")
                     } catch {
                         logger.warning("⚠️ Failed to cache activity \(syncedActivity.id) locally: \(error.localizedDescription)")
@@ -1180,7 +1184,7 @@ class CloudKitDataService: ObservableObject {
         // since that proves CloudKit has propagated the record and future refreshes
         // will include it. Otherwise, concurrent refreshes would wipe re-applied
         // pending activities that CloudKit hasn't returned yet.
-        let fetchedActivityIDs = Set(activitiesByCaree.values.flatMap { $0 }.map(\.id))
+        let fetchedActivityIDs = Set(activitiesByCaree.values.flatMap(\.self).map(\.id))
 
         // Perform cache mutations in a single coalesced batch to avoid per-write refreshes.
         await cacheService.withBatch {
@@ -1259,7 +1263,10 @@ class CloudKitDataService: ObservableObject {
                     }
 
                     guard let cachedType = typeByID[mutation.activityTypeID] else {
-                        logger.warning("Pending activity \(mutation.id): activityType \(mutation.activityTypeID) not in cache — skipping")
+                        logger
+                            .warning(
+                                "Pending activity \(mutation.id): activityType \(mutation.activityTypeID) not in cache — skipping"
+                            )
                         continue
                     }
                     do {
@@ -1495,10 +1502,9 @@ class CloudKitDataService: ObservableObject {
             let rendererFormat = UIGraphicsImageRendererFormat.default()
             rendererFormat.scale = 1
             let renderer = UIGraphicsImageRenderer(size: targetSize, format: rendererFormat)
-            let resizedData = renderer.jpegData(withCompressionQuality: 0.75) { _ in
+            return renderer.jpegData(withCompressionQuality: 0.75) { _ in
                 image.draw(in: CGRect(origin: .zero, size: targetSize))
             }
-            return resizedData
         #else
             return data
         #endif
@@ -1551,7 +1557,10 @@ class CloudKitDataService: ObservableObject {
                     newActivityRecords.append(record)
                 }
             case let .failure(error):
-                self.logger.warning("⚠️ Failed record change in private zone: \(recordID.recordName, privacy: .public): \(error.localizedDescription)")
+                self.logger
+                    .warning(
+                        "⚠️ Failed record change in private zone: \(recordID.recordName, privacy: .public): \(error.localizedDescription)"
+                    )
             }
         }
 
@@ -1657,10 +1666,10 @@ class CloudKitDataService: ObservableObject {
             let careeName = careeRecord["CD_name"] as? String ?? "Unknown"
 
             var activityTypeName = "Activity"
-            if let activityTypeRef = record["CD_activityType"] as? CKRecord.Reference {
-                if let activityTypeRecord = try? await database.record(for: activityTypeRef.recordID) {
-                    activityTypeName = activityTypeRecord["CD_name"] as? String ?? "Activity"
-                }
+            if let activityTypeRef = record["CD_activityType"] as? CKRecord.Reference,
+               let activityTypeRecord = try? await database.record(for: activityTypeRef.recordID)
+            {
+                activityTypeName = activityTypeRecord["CD_name"] as? String ?? "Activity"
             }
 
             // Mark as notified

@@ -108,7 +108,10 @@ final class ReminderScheduler {
             reminder.addAlarm(EKAlarm(absoluteDate: dueDate))
 
             try await save(reminder: reminder)
-            logger.info("🔔 Scheduled reminder \(reminder.calendarItemIdentifier, privacy: .public) for \(careeName, privacy: .public)")
+            logger
+                .info(
+                    "🔔 Scheduled reminder \(reminder.calendarItemIdentifier, privacy: .public) for \(careeName, privacy: .public)"
+                )
             return (reminder.calendarItemIdentifier, dueDate)
         #endif
     }
@@ -135,10 +138,16 @@ final class ReminderScheduler {
                     do {
                         try await remove(reminder: reminder)
                     } catch {
-                        AppLogger.app.warning("⚠️ Failed to remove completed reminder before recreating: \(error.localizedDescription, privacy: .public)")
+                        AppLogger.app
+                            .warning(
+                                "⚠️ Failed to remove completed reminder before recreating: \(error.localizedDescription, privacy: .public)"
+                            )
                     }
                 } else {
-                    reminder.dueDateComponents = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: dueDate)
+                    reminder.dueDateComponents = Calendar.current.dateComponents(
+                        [.year, .month, .day, .hour, .minute],
+                        from: dueDate
+                    )
                     reminder.title = "\(careeName): \(activityTypeName)"
                     reminder.notes = reminderBody(activityTypeName: activityTypeName, dueDate: dueDate, note: note)
                     reminder.alarms?.forEach { reminder.removeAlarm($0) }
@@ -192,52 +201,52 @@ final class ReminderScheduler {
     }
 
     #if !os(watchOS)
-    private func ensureDefaultCalendarAvailable() async throws -> Bool {
-        if store.defaultCalendarForNewReminders() != nil {
-            return true
+        private func ensureDefaultCalendarAvailable() async throws -> Bool {
+            if store.defaultCalendarForNewReminders() != nil {
+                return true
+            }
+            // Try reloading calendars; sometimes the default is nil until calendars() is called.
+            if store.calendars(for: .reminder).first != nil {
+                _ = store.defaultCalendarForNewReminders()
+                return true
+            }
+            return false
         }
-        // Try reloading calendars; sometimes the default is nil until calendars() is called.
-        if store.calendars(for: .reminder).first != nil {
-            _ = store.defaultCalendarForNewReminders()
-            return true
-        }
-        return false
-    }
 
-    private func requestReminderAuthorization() async -> Bool {
-        if #available(iOS 17.0, macOS 14.0, visionOS 1.0, tvOS 17.0, *) {
-            do {
-                return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
-                    store.requestFullAccessToReminders { granted, error in
-                        if let error {
-                            continuation.resume(throwing: error)
-                        } else {
-                            AppLogger.app.info("🔐 requestFullAccessToReminders granted? \(granted, privacy: .public)")
-                            continuation.resume(returning: granted)
+        private func requestReminderAuthorization() async -> Bool {
+            if #available(iOS 17.0, macOS 14.0, visionOS 1.0, tvOS 17.0, *) {
+                do {
+                    return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
+                        store.requestFullAccessToReminders { granted, error in
+                            if let error {
+                                continuation.resume(throwing: error)
+                            } else {
+                                AppLogger.app.info("🔐 requestFullAccessToReminders granted? \(granted, privacy: .public)")
+                                continuation.resume(returning: granted)
+                            }
                         }
                     }
+                } catch {
+                    return false
                 }
-            } catch {
-                return false
-            }
-        } else {
-            do {
-                let granted = try await store.requestAccess(to: .reminder)
-                AppLogger.app.info("🔐 requestAccess(to:) granted? \(granted, privacy: .public)")
-                return granted
-            } catch {
-                return false
+            } else {
+                do {
+                    let granted = try await store.requestAccess(to: .reminder)
+                    AppLogger.app.info("🔐 requestAccess(to:) granted? \(granted, privacy: .public)")
+                    return granted
+                } catch {
+                    return false
+                }
             }
         }
-    }
 
-    private func save(reminder: EKReminder) async throws {
-        try store.save(reminder, commit: true)
-    }
+        private func save(reminder: EKReminder) async throws {
+            try store.save(reminder, commit: true)
+        }
 
-    private func remove(reminder: EKReminder) async throws {
-        try store.remove(reminder, commit: true)
-    }
+        private func remove(reminder: EKReminder) async throws {
+            try store.remove(reminder, commit: true)
+        }
     #endif
 
     #if os(watchOS)

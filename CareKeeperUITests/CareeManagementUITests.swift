@@ -16,7 +16,7 @@ final class CareeManagementUITests: XCTestCase {
 
     // MARK: - Add Caree Tests
 
-    func testAddCaree() throws {
+    func testAddCaree() {
         // Tap the add button
         app.buttons["Add"].tap()
 
@@ -42,7 +42,7 @@ final class CareeManagementUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Test Caree"].waitForExistence(timeout: 2))
     }
 
-    func testAddCareeWithEmptyName() throws {
+    func testAddCareeWithEmptyName() {
         // Tap the add button
         app.buttons["Add"].tap()
 
@@ -55,7 +55,7 @@ final class CareeManagementUITests: XCTestCase {
         XCTAssertFalse(saveButton.isEnabled)
     }
 
-    func testCancelAddCaree() throws {
+    func testCancelAddCaree() {
         // Tap the add button
         app.buttons["Add"].tap()
 
@@ -76,7 +76,7 @@ final class CareeManagementUITests: XCTestCase {
 
     // MARK: - Edit Caree Tests
 
-    func testEditCaree() throws {
+    func testEditCaree() {
         // First add a caree
         addTestCaree(named: "Original Name")
 
@@ -102,7 +102,7 @@ final class CareeManagementUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Updated Name"].waitForExistence(timeout: 2))
     }
 
-    func testCancelEditCaree() throws {
+    func testCancelEditCaree() {
         // First add a caree
         addTestCaree(named: "Original Name")
 
@@ -131,7 +131,7 @@ final class CareeManagementUITests: XCTestCase {
 
     // MARK: - Delete Caree Tests
 
-    func testDeleteCareeWithConfirmation() throws {
+    func testDeleteCareeWithConfirmation() {
         // First add a caree
         addTestCaree(named: "To Be Deleted")
 
@@ -160,7 +160,7 @@ final class CareeManagementUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["To Be Deleted"].exists)
     }
 
-    func testCancelDeleteCaree() throws {
+    func testCancelDeleteCaree() {
         // First add a caree
         addTestCaree(named: "Not Deleted")
 

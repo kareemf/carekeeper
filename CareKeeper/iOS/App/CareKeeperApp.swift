@@ -4,7 +4,7 @@ import SwiftUI
 
 @main
 struct CareKeeperApp: App {
-    // @see https://developer.apple.com/documentation/coredata/accepting-share-invitations-in-a-swiftui-app
+    /// @see https://developer.apple.com/documentation/coredata/accepting-share-invitations-in-a-swiftui-app
     @UIApplicationDelegateAdaptor var appDelegate: AppDelegate
 
     @StateObject private var shareNotifier = ShareAcceptanceNotifier()
@@ -17,7 +17,7 @@ struct CareKeeperApp: App {
     @State private var shareAcceptanceRefresher: ShareAcceptanceRefresher?
     @State private var startupError: Error?
 
-    // Initialize diagnostics
+    /// Initialize diagnostics
     private let metricsManager = MetricsManager.shared
 
     init() {
@@ -96,7 +96,7 @@ struct CareKeeperApp: App {
         }
     }()
 
-    // Separate, local-only cache container that persists across launches (no CloudKit mirroring)
+    /// Separate, local-only cache container that persists across launches (no CloudKit mirroring)
     private var cacheModelContainer: ModelContainer = {
         let schema = Schema([
             Caree.self,
@@ -161,7 +161,6 @@ struct CareKeeperApp: App {
             return nil
         }
     }
-
 
     var body: some Scene {
         WindowGroup {

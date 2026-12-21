@@ -138,10 +138,8 @@ class SelectiveCloudKitService: SelectiveCloudKitServiceProtocol {
             }
 
             for (_, result) in matchResults {
-                if let record = try? result.get() {
-                    if let caree = try? CareeSnapshot(from: record, isShared: true) {
-                        allCarees.append(caree)
-                    }
+                if let record = try? result.get(), let caree = try? CareeSnapshot(from: record, isShared: true) {
+                    allCarees.append(caree)
                 }
             }
         }

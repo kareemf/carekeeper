@@ -109,7 +109,7 @@ struct PreviewData {
         try? context.save()
     }
     
-    // Static sample data for individual previews
+    /// Static sample data for individual previews
     static let sampleCaree: Caree = .init(name: "Sample Caree")
     
     static let sampleCareeWithImage: Caree = {

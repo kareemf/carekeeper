@@ -9,7 +9,7 @@ struct ActivityListView: View {
     @EnvironmentObject private var sharedRecordsService: CloudKitSharedRecordsService
     @EnvironmentObject private var pendingActivityBuffer: PendingActivityBuffer
 
-    // Get cache service from shared CloudKitDataService
+    /// Get cache service from shared CloudKitDataService
     private var cacheService: LocalCacheService? {
         cloudKitService.cacheService
     }
@@ -36,8 +36,8 @@ struct ActivityListView: View {
         self.careeID = careeID
     }
 
-    // Resolve Activity objects from caree.activities (populated by LocalCacheService).
-    // Order is preserved by using activityIDs as the source of truth.
+    /// Resolve Activity objects from caree.activities (populated by LocalCacheService).
+    /// Order is preserved by using activityIDs as the source of truth.
     private var activities: [Activity] {
         guard !activityIDs.isEmpty, let caree else { return [] }
         let idSet = Set(activityIDs)
@@ -50,7 +50,7 @@ struct ActivityListView: View {
         return activityIDs.compactMap { idToActivity[$0] }
     }
 
-    // Helper publishers to observe cache changes
+    /// Helper publishers to observe cache changes
     private var myCareesPublisher: AnyPublisher<[Caree], Never> {
         if let cacheService {
             cacheService.$myCarees.eraseToAnyPublisher()
@@ -197,11 +197,13 @@ struct ActivityListView: View {
                 .font(.system(size: 60))
                 .foregroundColor(.secondary)
 
-            Text(selectedActivityType == nil
-                ? NSLocalizedString("No activities yet", comment: "Empty activities message")
-                : NSLocalizedString("No activities for this type", comment: "Empty filtered activities message"))
-                .font(.headline)
-                .foregroundColor(.secondary)
+            Text(
+                selectedActivityType == nil
+                    ? NSLocalizedString("No activities yet", comment: "Empty activities message")
+                    : NSLocalizedString("No activities for this type", comment: "Empty filtered activities message")
+            )
+            .font(.headline)
+            .foregroundColor(.secondary)
 
             if selectedActivityType != nil {
                 Button(NSLocalizedString("Show All", comment: "Show all activities button")) {
@@ -321,8 +323,7 @@ struct ActivityListView: View {
         }
 
         let needsSharedFetch = await MainActor.run { () -> Bool in
-            guard let cacheService else { return true }
-            guard let targetCaree = cacheService.getCachedCaree(id: careeID) else { return true }
+            guard let cacheService, let targetCaree = cacheService.getCachedCaree(id: careeID) else { return true }
             return targetCaree.isShared
         }
 

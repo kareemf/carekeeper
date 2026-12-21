@@ -16,9 +16,9 @@ enum SnapshotError: LocalizedError {
 
 // MARK: - Snapshot Models for Watch App
 
-/// Immutable value types for watch UI - NO SwiftData relationships
-/// These prevent crashes from accessing invalidated model objects
-/// and avoid triggering cascade fetches on relationships
+// Immutable value types for watch UI - NO SwiftData relationships
+// These prevent crashes from accessing invalidated model objects
+// and avoid triggering cascade fetches on relationships
 
 /// Immutable snapshot of a Caree for watch UI
 struct CareeSnapshot: Identifiable, Hashable, Codable, Sendable {
@@ -32,8 +32,8 @@ struct CareeSnapshot: Identifiable, Hashable, Codable, Sendable {
     let zoneName: String
     let zoneOwnerName: String?
 
-    // Pre-loaded count, NOT a relationship!
-    // This prevents accessing caree.activityTypes which can trigger crashes
+    /// Pre-loaded count, NOT a relationship!
+    /// This prevents accessing caree.activityTypes which can trigger crashes
     var activityTypeCount: Int = 0
 
     init(
@@ -168,18 +168,6 @@ struct CareeSnapshot: Identifiable, Hashable, Codable, Sendable {
         hasher.combine(id)
     }
 
-    static func == (lhs: CareeSnapshot, rhs: CareeSnapshot) -> Bool {
-        lhs.id == rhs.id &&
-            lhs.name == rhs.name &&
-            lhs.imageData == rhs.imageData &&
-            lhs.changeTag == rhs.changeTag &&
-            lhs.isShared == rhs.isShared &&
-            lhs.listOrder == rhs.listOrder &&
-            lhs.dateCreated == rhs.dateCreated &&
-            lhs.activityTypeCount == rhs.activityTypeCount &&
-            lhs.zoneName == rhs.zoneName &&
-            lhs.zoneOwnerName == rhs.zoneOwnerName
-    }
 }
 
 /// Immutable snapshot of an ActivityType for watch UI
@@ -285,7 +273,7 @@ struct ActivitySnapshot: Identifiable, Hashable, Codable, Sendable {
     var reminderDueDate: Date?
     var reminderSourceRawValue: String?
 
-    // For optimistic UI
+    /// For optimistic UI
     var syncState: SyncState = .synced
 
     enum SyncState: Hashable, Codable, Sendable {
@@ -434,22 +422,6 @@ struct ActivitySnapshot: Identifiable, Hashable, Codable, Sendable {
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
-    }
-
-    static func == (lhs: ActivitySnapshot, rhs: ActivitySnapshot) -> Bool {
-        lhs.id == rhs.id &&
-            lhs.dateTime == rhs.dateTime &&
-            lhs.notes == rhs.notes &&
-            lhs.quantity == rhs.quantity &&
-            lhs.latitude == rhs.latitude &&
-            lhs.longitude == rhs.longitude &&
-            lhs.activityTypeID == rhs.activityTypeID &&
-            lhs.careeID == rhs.careeID &&
-            lhs.dateCreated == rhs.dateCreated &&
-            lhs.reminderIdentifier == rhs.reminderIdentifier &&
-            lhs.reminderDueDate == rhs.reminderDueDate &&
-            lhs.reminderSourceRawValue == rhs.reminderSourceRawValue &&
-            lhs.syncState == rhs.syncState
     }
 
     var reminderSource: ReminderSource? {

@@ -17,7 +17,7 @@ struct CareeEditView: View {
     
     private let logger = AppLogger.cloudkit
 
-    // Use shared service from environment
+    /// Use shared service from environment
     @EnvironmentObject private var cloudKitService: CloudKitDataService
 
     private var isEditing: Bool { caree != nil }
@@ -49,9 +49,11 @@ struct CareeEditView: View {
                         }
                 }
             }
-            .navigationTitle(isEditing ?
-                NSLocalizedString("Edit Caree", comment: "Edit caree navigation title") :
-                NSLocalizedString("Add Caree", comment: "Add caree navigation title"))
+            .navigationTitle(
+                isEditing ?
+                    NSLocalizedString("Edit Caree", comment: "Edit caree navigation title") :
+                    NSLocalizedString("Add Caree", comment: "Add caree navigation title")
+            )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -99,10 +101,12 @@ struct CareeEditView: View {
                     selection: $selectedPhotoItem,
                     matching: .images
                 ) {
-                    Text(imageData == nil ?
-                        NSLocalizedString("Add Photo", comment: "Add photo button") :
-                        NSLocalizedString("Change Photo", comment: "Change photo button"))
-                        .font(.caption)
+                    Text(
+                        imageData == nil ?
+                            NSLocalizedString("Add Photo", comment: "Add photo button") :
+                            NSLocalizedString("Change Photo", comment: "Change photo button")
+                    )
+                    .font(.caption)
                 }
 
             }
@@ -117,7 +121,7 @@ struct CareeEditView: View {
             if let imageData, let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
+                    .scaledToFill()
             } else {
                 Image(systemName: "person.crop.circle.fill")
                     .font(.system(size: 60))

@@ -27,17 +27,23 @@ struct ReminderPermissionError: LocalizedError, SettingsRedirectableError {
     var recoverySuggestion: String? {
         switch platform {
         case .iOS:
-            return NSLocalizedString("Enable Reminders access for CareKeeper in Settings to schedule reminders.", comment: "Reminder permission recovery iOS")
+            NSLocalizedString(
+                "Enable Reminders access for CareKeeper in Settings to schedule reminders.",
+                comment: "Reminder permission recovery iOS"
+            )
         case .watch:
-            return NSLocalizedString("Enable notifications for CareKeeper in the Watch app on your iPhone to schedule reminders from the watch.", comment: "Reminder permission recovery watch")
+            NSLocalizedString(
+                "Enable notifications for CareKeeper in the Watch app on your iPhone to schedule reminders from the watch.",
+                comment: "Reminder permission recovery watch"
+            )
         }
     }
 
     var canOpenSettings: Bool {
         #if os(iOS)
-            return platform == .iOS
+            platform == .iOS
         #else
-            return false
+            false
         #endif
     }
 

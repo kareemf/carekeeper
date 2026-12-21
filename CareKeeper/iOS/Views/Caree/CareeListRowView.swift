@@ -89,11 +89,11 @@ struct CareeListRowView: View {
             if let imageData = caree.image, let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
+                    .scaledToFill()
             } else {
                 Image(systemName: "person.crop.circle.fill")
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
+                    .scaledToFit()
                     .foregroundColor(.secondary)
             }
         }

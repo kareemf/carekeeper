@@ -3,7 +3,7 @@ import CloudKit
 import XCTest
 
 @MainActor
-final class CloudKitSharedRecordsServiceZoneNotificationTests: XCTestCase {
+final class SharedRecordsZoneNotificationTests: XCTestCase {
     func testHandleSharedZoneNotificationTriggersFetchAndRefresh() async {
         let service = TestSharedRecordsService()
         let zoneID = CKRecordZone.ID(zoneName: "shared-test", ownerName: "owner")

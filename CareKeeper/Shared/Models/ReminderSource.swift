@@ -6,9 +6,9 @@ enum ReminderSource: String, Codable, Sendable {
 
     static var current: ReminderSource {
         #if os(watchOS)
-            return .watch
+            .watch
         #else
-            return .phone
+            .phone
         #endif
     }
 

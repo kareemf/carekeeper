@@ -351,6 +351,7 @@ final class WatchDataProviderTests: XCTestCase {
 
         XCTAssertTrue(reminderStore.deletedActivityIDs.contains(activity.id))
     }
+
     func testLoadActivityTypesRefreshesAfterInitialFetch() async {
         let caree = CareeSnapshot(
             id: UUID(),

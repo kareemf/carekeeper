@@ -27,7 +27,7 @@ class WatchDataProvider: ObservableObject {
     @Published var recentActivitiesByCaree: [UUID: [ActivitySnapshot]] = [:]
     @Published private(set) var refreshingRecentActivityCareeIDs: Set<UUID> = []
 
-    // Pending activities (for optimistic UI)
+    /// Pending activities (for optimistic UI)
     @Published var pendingActivities: [ActivitySnapshot] = []
 
     // MARK: - Private Properties

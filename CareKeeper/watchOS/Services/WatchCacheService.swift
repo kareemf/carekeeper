@@ -144,7 +144,7 @@ final class WatchCacheService {
         }
     }
 
-    private func decode<T>(_ type: T.Type, forKey key: String) -> T where T: Decodable, T: ExpressibleByArrayLiteral {
+    private func decode<T: Decodable & ExpressibleByArrayLiteral>(_ type: T.Type, forKey key: String) -> T {
         guard let fileURL = cacheURL(for: key) else {
             logFallbackWarning(reason: "Missing cache URL for key \(key)")
             return []

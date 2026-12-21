@@ -31,7 +31,7 @@ final class ActivityTypeUITests: XCTestCase {
 
     // MARK: - Add Activity Type Tests
 
-    func testAddBasicActivityType() throws {
+    func testAddBasicActivityType() {
         navigateToCareeDetail()
 
         // Tap Add button in Activity Types section
@@ -59,7 +59,7 @@ final class ActivityTypeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Feeding"].waitForExistence(timeout: 2))
     }
 
-    func testAddActivityTypeWithQuantity() throws {
+    func testAddActivityTypeWithQuantity() {
         navigateToCareeDetail()
 
         // Tap Add button
@@ -90,7 +90,7 @@ final class ActivityTypeUITests: XCTestCase {
         XCTAssertTrue(app.images["number"].exists) // Quantity icon
     }
 
-    func testAddActivityTypeWithLocation() throws {
+    func testAddActivityTypeWithLocation() {
         navigateToCareeDetail()
 
         // Tap Add button
@@ -115,7 +115,7 @@ final class ActivityTypeUITests: XCTestCase {
         XCTAssertTrue(app.images["location"].exists) // Location icon
     }
 
-    func testAddActivityTypeWithEmptyName() throws {
+    func testAddActivityTypeWithEmptyName() {
         navigateToCareeDetail()
 
         // Tap Add button
@@ -129,7 +129,7 @@ final class ActivityTypeUITests: XCTestCase {
         XCTAssertFalse(saveButton.isEnabled)
     }
 
-    func testCancelAddActivityType() throws {
+    func testCancelAddActivityType() {
         navigateToCareeDetail()
 
         // Tap Add button
@@ -151,7 +151,7 @@ final class ActivityTypeUITests: XCTestCase {
 
     // MARK: - Edit Activity Type Tests
 
-    func testEditActivityType() throws {
+    func testEditActivityType() {
         navigateToCareeDetail()
 
         // Add an activity type
@@ -177,7 +177,7 @@ final class ActivityTypeUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Original Type"].exists)
     }
 
-    func testEditActivityTypeToggleQuantity() throws {
+    func testEditActivityTypeToggleQuantity() {
         navigateToCareeDetail()
 
         // Add an activity type without quantity
@@ -207,7 +207,7 @@ final class ActivityTypeUITests: XCTestCase {
 
     // MARK: - Delete Activity Type Tests
 
-    func testDeleteActivityTypeWithConfirmation() throws {
+    func testDeleteActivityTypeWithConfirmation() {
         navigateToCareeDetail()
 
         // Add an activity type
@@ -234,7 +234,7 @@ final class ActivityTypeUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["To Delete"].exists)
     }
 
-    func testCancelDeleteActivityType() throws {
+    func testCancelDeleteActivityType() {
         navigateToCareeDetail()
 
         // Add an activity type
@@ -260,7 +260,7 @@ final class ActivityTypeUITests: XCTestCase {
 
     // MARK: - Reordering Tests
 
-    func testReorderActivityTypes() throws {
+    func testReorderActivityTypes() {
         navigateToCareeDetail()
 
         // Add two activity types

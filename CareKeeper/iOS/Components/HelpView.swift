@@ -66,7 +66,6 @@ struct HelpView: View {
         }
     }
 
-    @ViewBuilder
     private var navigationButtons: some View {
         HStack(spacing: 12) {
             // Back button
@@ -88,7 +87,6 @@ struct HelpView: View {
         }
     }
 
-    @ViewBuilder
     private func errorView(_ error: Error) -> some View {
         VStack(spacing: 20) {
             Image(systemName: "exclamationmark.triangle")
@@ -189,7 +187,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, ObservableObject {
         self.error = error
     }
 
-    // Handle external links (optional: open in Safari for external domains)
+    /// Handle external links (optional: open in Safari for external domains)
     func webView(
         _ webView: WKWebView,
         decidePolicyFor navigationAction: WKNavigationAction,

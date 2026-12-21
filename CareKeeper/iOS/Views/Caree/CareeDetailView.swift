@@ -11,20 +11,20 @@ struct CareeDetailView: View {
 
     private let logger = AppLogger.cloudkit
 
-    // Get cache service from shared CloudKitDataService
+    /// Get cache service from shared CloudKitDataService
     private var cacheService: LocalCacheService? {
         cloudKitService.cacheService
     }
 
-    // Keep a resilient, last-known reference to the Caree while refreshes occur
+    /// Keep a resilient, last-known reference to the Caree while refreshes occur
     @State private var resolvedCaree: Caree?
 
-    // Fast accessor to try resolving from cache
+    /// Fast accessor to try resolving from cache
     private func resolveCareeFromCache() -> Caree? {
         cacheService?.getCachedCaree(id: careeID)
     }
 
-    // Check if this is one of my owned carees (vs shared)
+    /// Check if this is one of my owned carees (vs shared)
     private var isMyCaree: Bool {
         (resolvedCaree?.isOwned) ?? true
     }
@@ -484,11 +484,11 @@ struct CareeDetailView: View {
             if let imageData = caree.image, let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .aspectRatio(contentMode: .fill)
+                    .scaledToFill()
             } else {
                 Image(systemName: "person.crop.circle.fill")
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
+                    .scaledToFit()
                     .foregroundColor(.secondary)
             }
         }

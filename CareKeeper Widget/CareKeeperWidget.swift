@@ -20,12 +20,12 @@ struct CareKeeperWidget: Widget {
                 .accessoryCorner,
             ])
         #else
-                .supportedFamilies([
-                    .systemSmall,
-                    .accessoryCircular,
-                    .accessoryRectangular,
-                    .accessoryInline,
-                ])
+            .supportedFamilies([
+                .systemSmall,
+                .accessoryCircular,
+                .accessoryRectangular,
+                .accessoryInline,
+            ])
         #endif
     }
 }

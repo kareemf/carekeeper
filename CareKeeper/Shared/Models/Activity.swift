@@ -125,8 +125,8 @@ private extension PropertyUpdatable {
 }
 
 extension Activity: PropertyUpdatable {
-    // Only include scalar fields you want to copy during a sync/update.
-    // Exclude identity, relationships, and cache metadata.
+    /// Only include scalar fields you want to copy during a sync/update.
+    /// Exclude identity, relationships, and cache metadata.
     static let scalarUpdaters: [(Activity, Activity) -> Void] = [
         makeUpdater(\.dateTime),
         makeUpdater(\.notes),

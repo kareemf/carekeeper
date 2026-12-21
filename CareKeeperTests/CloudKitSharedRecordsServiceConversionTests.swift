@@ -3,8 +3,8 @@ import CloudKit
 import XCTest
 
 @MainActor
-final class CloudKitSharedRecordsServiceConversionTests: XCTestCase {
-    func testConvertRecordsOffMainBuildsRelationships() async throws {
+final class SharedRecordsConversionTests: XCTestCase {
+    func testConvertRecordsOffMainBuildsRelationships() throws {
         let service = CloudKitSharedRecordsService(container: CKContainer(identifier: CloudKitConfig.containerID))
 
         let sample = makeSampleRecords()
@@ -48,7 +48,7 @@ final class CloudKitSharedRecordsServiceConversionTests: XCTestCase {
 
 // MARK: - Helpers
 
-private extension CloudKitSharedRecordsServiceConversionTests {
+private extension SharedRecordsConversionTests {
     /// Samples the current thread synchronously; `Thread.isMainThread` is unavailable from
     /// async contexts, where the answer would only be a snapshot between suspensions.
     nonisolated static func isOffMainThread() -> Bool { !Thread.isMainThread }

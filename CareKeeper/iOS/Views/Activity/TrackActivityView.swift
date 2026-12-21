@@ -23,7 +23,7 @@ struct TrackActivityView: View {
     @State private var showingDisplayNamePrompt = false
     @State private var pendingSaveAfterPrompt = false
 
-    // Use unified API from CloudKitDataService
+    /// Use unified API from CloudKitDataService
     @EnvironmentObject private var cloudKitService: CloudKitDataService
 
     private var sortedActivityTypes: [ActivityType] {
@@ -257,10 +257,8 @@ struct TrackActivityView: View {
 
         // Parse quantity if provided
         var quantityValue: Double? = nil
-        if activityType.hasQuantity, !quantity.isEmpty {
-            if let parsedQuantity = Double(quantity), parsedQuantity >= 0 {
-                quantityValue = parsedQuantity
-            }
+        if activityType.hasQuantity, !quantity.isEmpty, let parsedQuantity = Double(quantity), parsedQuantity >= 0 {
+            quantityValue = parsedQuantity
         }
 
         isSaving = true

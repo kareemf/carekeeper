@@ -13,7 +13,7 @@ class CloudKitSharedDataService: ObservableObject {
     private let retryService: CloudKitRetryService
     private let reminderMetadataStore: any ReminderMetadataStoreProtocol
 
-    // Optional local cache for immediate UI updates after successful mutations
+    /// Optional local cache for immediate UI updates after successful mutations
     private var cacheService: LocalCacheService?
 
     init(
