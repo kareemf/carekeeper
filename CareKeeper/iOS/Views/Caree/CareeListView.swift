@@ -11,6 +11,8 @@ struct CareeListView: View {
     @State private var deletionProgress: Double = 0.0
     @State private var isDeleting = false
     @State private var reorderTask: Task<Void, Never>?
+    /// Caree IDs pushed onto the stack; a deep link replaces it to open one caree.
+    @State private var path: [UUID] = []
 
     // Pure CloudKit architecture: Cache service as source of truth
     @EnvironmentObject private var cloudKitService: CloudKitDataService
@@ -108,7 +110,7 @@ struct CareeListView: View {
     #endif
     
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             mainContent
         }
     }
@@ -117,6 +119,9 @@ struct CareeListView: View {
         contentView
             .navigationTitle(NSLocalizedString("Carees", comment: "Navigation title for carees list"))
             .toolbar { toolbarContent }
+            .navigationDestination(for: UUID.self) { careeID in
+                CareeDetailView(careeID: careeID)
+            }
             .sheet(isPresented: $showingAddCaree) {
                 CareeEditView()
                     .presentationDragIndicator(.visible)
@@ -336,7 +341,7 @@ struct CareeListView: View {
     private var careeListView: some View {
         List {
             ForEach(allCarees) { caree in
-                NavigationLink(destination: CareeDetailView(careeID: caree.id)) {
+                NavigationLink(value: caree.id) {
                     CareeListRowView(
                         caree: caree,
                         isShared: caree.isShared // Use cache metadata
