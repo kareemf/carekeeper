@@ -593,6 +593,7 @@ these on its own.
     time. Expected: Carees tab, the caree's detail, then the activity sheet. With an
     unknown `activityID`: the caree's detail, no sheet. On a device, have a second
     account log an activity on a shared caree and tap the real notification.
+  - owner report, 2026-12-21 (TestFlight build 6): not yet tested.
 - [x] Fix activity type reorder saving: a cancelled save is not an error, and leaving
       the screen does not abandon a save
   - branch: `impl/activity-type-reorder-save`
@@ -675,6 +676,10 @@ these on its own.
     8. Activity types (task above): on A1, drag activity types several times quickly and
        tap Back at once: no "Failed to update activity type order" alert, sync indicator
        not red, final order present after a refresh.
+  - owner report, 2026-12-21 (TestFlight build 6, iPhone): carees reorder; activity types
+    reorder; activities create, edit and delete, with and without custom times and
+    reminders. Steps 2–7 (second device, watch, second account, Dashboard) not yet
+    reported. Deleting reminders reported as an exception; details pending.
 
 ### Phase 1: Safety net
 
