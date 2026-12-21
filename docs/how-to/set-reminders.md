@@ -18,8 +18,9 @@ CareKeeper lets you attach personal reminders to specific activities so you get 
 ## Apple Watch
 
 1. Open the Track Activity view.
-2. Toggle **Set Reminder**.
-3. Use the Digital Crown to choose the number of minutes in the future (up to 24 hours).
+2. Turn on **Reminder**. It defaults to 5 minutes from now.
+3. To change it, tap the **Remind me** row, then pick a shortcut (**5m** to **1d**) or turn the Digital Crown.
+   Steps grow as you go further out: 1 minute up to an hour, then 5 minutes, 15 minutes, 1 hour, and 1 day beyond a week. There is no one-week limit.
 4. Save the activity. The list and detail screens show a bell with either `📱` or `⌚️` indicating the device you used most recently. Because the watch can only schedule its own notification, any reminder created on watch stays local to that device until you edit it on iPhone/iPad.
 
 > watchOS relies on Notification permission. If the toggle shows an error, open the Settings app on your watch (or the Watch app on iPhone) and enable **Notifications → CareKeeper → Allow Notifications** before retrying.

@@ -16,8 +16,8 @@ This guide covers all the ways to track activities in CareKeeper, from simple on
 2. Tap your caree
 3. Tap Track Activity
 4. Tap an activity type button
-5. Adjust quantity with Digital Crown if needed
-6. Tap **Save** or press crown
+5. Tap the Quantity or Time row to adjust it with the Digital Crown if needed
+6. Tap **Save**
 
 ## Tracking on iPhone
 
@@ -125,12 +125,12 @@ For activities with quantity:
 
 1. Tap your caree
 2. Tap the activity type button
-3. The quantity screen appears
-4. Turn the **Digital Crown** to adjust:
+3. Tap the **Quantity** row
+4. Turn the **Digital Crown** to adjust (the value is outlined in green while the crown controls it):
    - Clockwise: increase
    - Counterclockwise: decrease
-   - Faster spin: larger jumps
-5. Tap **Save** or press the crown
+   - Or tap **−** / **+**
+5. Go back to the form and tap **Save**
 
 ![Watch quantity adjustment with Digital Crown highlighted](../screenshots/watch-quantity-adjustment-with-digital-crown-highlighted.PNG)
 

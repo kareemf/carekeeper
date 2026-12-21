@@ -17,25 +17,33 @@ struct TrackActivityView: View {
     @State private var notes: String = ""
     @State private var quantity: Double = 0
     @State private var includeLocation: Bool = false
-    @State private var useCustomTime: Bool = false
+    /// Minutes before now. 0 means "Now".
     @State private var minutesAgo: Double = 0
     @State private var reminderEnabled: Bool = false
     @State private var reminderMinutesAhead: Double = 5
     @State private var isSaving = false
     @State private var showSuccessToast = false
     @State private var error: Error?
-    @FocusState private var timeInputFocused: Bool
-    @FocusState private var reminderInputFocused: Bool
 
     @StateObject private var locationManager = LocationManager()
-    private let reminderWindowMinutes: Double = Double(60 * 24 * 7)
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                saveButton
-                formFields
+        List {
+            saveButton
+
+            if activityTypeSnapshot.hasQuantity {
+                quantityRow
             }
+
+            timeRow
+
+            if activityTypeSnapshot.hasLocation {
+                locationRows
+            }
+
+            reminderRows
+
+            NotesRow(text: $notes)
         }
         .navigationTitle(activityTypeSnapshot.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -57,24 +65,21 @@ struct TrackActivityView: View {
 
     // MARK: - Computed Properties
 
-    private var timeText: String {
-        let targetTime = Date().addingTimeInterval(-Double(minutesAgo) * 60)
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter.string(from: targetTime)
+    private var quantityTitle: String {
+        NSLocalizedString("Quantity", comment: "Watch quantity row title")
     }
 
-    private var reminderTimeText: String {
-        let dueDate = clampedReminderDueDate()
-        if Calendar.current.isDateInToday(dueDate) {
-            return dueDate.formatted(date: .omitted, time: .shortened)
-        } else {
-            return dueDate.formatted(date: .abbreviated, time: .shortened)
+    private func quantityText(_ value: Double) -> String {
+        let number = String(format: "%.1f", value)
+        if let unit = activityTypeSnapshot.quantityUnit, !unit.isEmpty {
+            return "\(number) \(unit)"
         }
+        return number
     }
 
-    private var reminderMinutesRange: ClosedRange<Double> {
-        1 ... reminderWindowMinutes
+    private func reminderDueDate(minutesAhead: Double) -> Date {
+        let minutes = CrownValueScale.reminderMinutesAhead.clamp(minutesAhead)
+        return Date().addingTimeInterval(minutes * 60).roundedDownToMinute()
     }
 
     // MARK: - View Components
@@ -98,244 +103,137 @@ struct TrackActivityView: View {
 
     private var saveButton: some View {
         Button(action: saveActivity) {
-            if isSaving {
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .tint(.white)
-            } else {
-                Text("Save")
-                    .font(.title3)
-                    .fontWeight(.semibold)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 50)
-        .foregroundColor(.white)
-        .background(Color.green.opacity(0.8))
-        .cornerRadius(12)
-        .disabled(isSaving)
-        .padding(.horizontal)
-    }
-
-    private var formFields: some View {
-        VStack(spacing: 12) {
-            // Quantity section
-            if activityTypeSnapshot.hasQuantity {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(activityTypeSnapshot.quantityUnit ?? "Quantity")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    HStack {
-                        Text(String(format: "%.1f", quantity))
-                            .font(.title2)
-                            .fontWeight(.semibold)
-
-                        if let unit = activityTypeSnapshot.quantityUnit {
-                            Text(unit)
-                                .font(.title3)
-                                .foregroundColor(.secondary)
-                        }
-
-                        Spacer()
-                    }
-                    .padding()
-                    .background(Color.gray.opacity(0.2))
-                    .cornerRadius(8)
-                    .focusable(true)
-                    .digitalCrownRotation(
-                        $quantity,
-                        from: 0,
-                        through: 100,
-                        by: 0.5,
-                        sensitivity: .medium
-                    )
-                }
-            }
-
-            // Time section
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Time")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-
-                Toggle(isOn: $useCustomTime) {
-                    Text(useCustomTime ? "Custom" : "Now")
-                        .font(.body)
-                }
-                .onChange(of: useCustomTime) { _, newValue in
-                    if newValue {
-                        // Focus time input when custom time is enabled
-                        timeInputFocused = true
-                    }
-                }
-
-                if useCustomTime {
-                    VStack(spacing: 8) {
-                        HStack {
-                            Text(timeText)
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                            Spacer()
-                        }
-
-                        HStack {
-                            Text("\(Int(minutesAgo)) min ago")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                            Spacer()
-                        }
-                    }
-                    .padding()
-                    .background(Color.gray.opacity(0.3))
-                    .cornerRadius(8)
-                    .focusable(true)
-                    .focused($timeInputFocused)
-                    .digitalCrownRotation(
-                        $minutesAgo,
-                        from: 0,
-                        through: 1440, // 24 hours
-                        by: 1,
-                        sensitivity: .low,
-                        isContinuous: false,
-                        isHapticFeedbackEnabled: true
-                    )
-                }
-            }
-            .padding()
-            .background(Color.gray.opacity(0.2))
-            .cornerRadius(8)
-
-            // Location section
-            if activityTypeSnapshot.hasLocation {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Location")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    Toggle(isOn: $includeLocation) {
-                        Text("Include Location")
-                            .font(.body)
-                    }
-
-                    if includeLocation {
-                        if locationManager.location != nil {
-                            Text("📍 Location captured")
-                                .font(.caption)
-                                .foregroundColor(.green)
-                        } else if locationManager.isUpdating {
-                            HStack {
-                                ProgressView()
-                                    .scaleEffect(0.8)
-                                Text("Getting location...")
-                                    .font(.caption)
-                            }
-                        } else if locationManager.authorizationStatus == .denied {
-                            Text("Location access denied")
-                                .font(.caption)
-                                .foregroundColor(.red)
-                        } else {
-                            Text("Tap to request location")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                }
-                .padding()
-                .background(Color.gray.opacity(0.2))
-                .cornerRadius(8)
-                .onChange(of: includeLocation) { _, enabled in
-                    if enabled {
-                        locationManager.requestLocation()
-                    }
-                }
-            }
-
-            reminderSection
-
-            // Notes section
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Notes")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-
-                TextField("Optional notes", text: $notes, axis: .vertical)
-                    .lineLimit(2 ... 4)
-                    .padding()
-                    .background(Color.gray.opacity(0.3))
-                    .cornerRadius(8)
-            }
-        }
-        .padding(.horizontal)
-    }
-
-    private var reminderSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Reminder")
-                .font(.caption)
-                .foregroundColor(.secondary)
-
-            Toggle(isOn: $reminderEnabled) {
-                Text("Set Reminder")
-            }
-            .onChange(of: reminderEnabled) { _, newValue in
-                if newValue {
-                    reminderMinutesAhead = defaultReminderMinutes()
-                    reminderInputFocused = true
+            Group {
+                if isSaving {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .tint(.white)
                 } else {
-                    reminderInputFocused = false
+                    Text("Save")
+                        .font(.title3)
+                        .fontWeight(.semibold)
                 }
             }
+            .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(.green)
+        .disabled(isSaving)
+        .listRowBackground(Color.clear)
+    }
 
-            if reminderEnabled {
-                VStack(spacing: 8) {
-                    HStack {
-                        Text(reminderTimeText)
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                        Spacer()
-                    }
+    private var quantityRow: some View {
+        NavigationLink {
+            CrownValueEditor(
+                title: quantityTitle,
+                value: $quantity,
+                scale: .quantity,
+                primaryText: { quantityText($0) },
+                spokenValue: { quantityText($0) }
+            )
+        } label: {
+            ValueSummaryRow(
+                title: quantityTitle,
+                systemImage: "number",
+                value: quantityText(quantity)
+            )
+        }
+    }
 
+    private var timeRow: some View {
+        NavigationLink {
+            CrownValueEditor(
+                title: "Time",
+                value: $minutesAgo,
+                scale: .minutesAgo,
+                presets: CrownValuePreset.minutesAgo,
+                primaryText: { CrownValueText.timeAgo(minutes: $0) },
+                secondaryText: { CrownValueText.agoDetail(minutes: $0) },
+                spokenValue: { CrownValueText.spokenTimeAgo(minutes: $0) }
+            )
+        } label: {
+            ValueSummaryRow(
+                title: "Time",
+                systemImage: "clock",
+                value: CrownValueText.timeAgo(minutes: minutesAgo),
+                detail: CrownValueText.agoDetail(minutes: minutesAgo)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var locationRows: some View {
+        Toggle(isOn: $includeLocation) {
+            Label("Location", systemImage: "location")
+        }
+        .onChange(of: includeLocation) { _, enabled in
+            if enabled {
+                locationManager.requestLocation()
+            }
+        }
+
+        if includeLocation {
+            Group {
+                if locationManager.location != nil {
+                    Text("📍 Location captured")
+                        .foregroundColor(.green)
+                } else if locationManager.isUpdating {
                     HStack {
-                        Text("in \(Int(reminderMinutesAhead)) min")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Spacer()
+                        ProgressView()
+                            .scaleEffect(0.8)
+                        Text("Getting location...")
                     }
+                } else if locationManager.authorizationStatus == .denied {
+                    Text("Location access denied")
+                        .foregroundColor(.red)
+                } else {
+                    Text("Tap to request location")
+                        .foregroundColor(.secondary)
                 }
-                .padding()
-                .background(Color.gray.opacity(0.3))
-                .cornerRadius(8)
-                .focusable(true)
-                .focused($reminderInputFocused)
-                .digitalCrownRotation(
-                    $reminderMinutesAhead,
-                    from: reminderMinutesRange.lowerBound,
-                    through: reminderMinutesRange.upperBound,
-                    by: 1,
-                    sensitivity: .low,
-                    isContinuous: false,
-                    isHapticFeedbackEnabled: true
+            }
+            .font(.caption)
+        }
+    }
+
+    @ViewBuilder
+    private var reminderRows: some View {
+        Toggle(isOn: $reminderEnabled) {
+            Label("Reminder", systemImage: "bell")
+        }
+        .onChange(of: reminderEnabled) { _, newValue in
+            if newValue {
+                reminderMinutesAhead = defaultReminderMinutes()
+            }
+        }
+
+        if reminderEnabled {
+            NavigationLink {
+                CrownValueEditor(
+                    title: "Reminder",
+                    value: $reminderMinutesAhead,
+                    scale: .reminderMinutesAhead,
+                    presets: CrownValuePreset.reminderMinutesAhead,
+                    primaryText: { CrownValueText.clock(reminderDueDate(minutesAhead: $0)) },
+                    secondaryText: { CrownValueText.inDetail(minutes: $0) },
+                    spokenValue: { CrownValueText.spokenIn(minutes: $0, dueDate: reminderDueDate(minutesAhead: $0)) }
+                )
+            } label: {
+                ValueSummaryRow(
+                    title: "Remind me",
+                    systemImage: "bell.badge",
+                    value: CrownValueText.clock(reminderDueDate(minutesAhead: reminderMinutesAhead)),
+                    detail: CrownValueText.inDetail(minutes: reminderMinutesAhead)
                 )
             }
         }
-        .padding()
-        .background(Color.gray.opacity(0.2))
-        .cornerRadius(8)
     }
 
     private func clampedReminderDueDate() -> Date {
-        let minutes = clampReminderMinutes(reminderMinutesAhead)
-        let candidate = Date().addingTimeInterval(minutes * 60)
-        return candidate.roundedDownToMinute()
-    }
-
-    private func clampReminderMinutes(_ value: Double) -> Double {
-        min(max(value, reminderMinutesRange.lowerBound), reminderMinutesRange.upperBound)
+        reminderDueDate(minutesAhead: reminderMinutesAhead)
     }
 
     private func defaultReminderMinutes() -> Double {
-        clampReminderMinutes(5)
+        CrownValueScale.reminderMinutesAhead.clamp(5)
     }
 
     @MainActor
@@ -367,7 +265,7 @@ struct TrackActivityView: View {
         isSaving = true
 
         Task {
-            let dateTime = useCustomTime ? Date().addingTimeInterval(-Double(minutesAgo) * 60) : Date()
+            let dateTime = minutesAgo > 0 ? Date().addingTimeInterval(-minutesAgo * 60) : Date()
             let activityQuantity = activityTypeSnapshot.hasQuantity ? quantity : nil
             let latitude = (includeLocation && activityTypeSnapshot.hasLocation) ? locationManager.location?.coordinate
                 .latitude : nil

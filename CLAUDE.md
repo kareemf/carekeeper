@@ -62,8 +62,9 @@ The app uses SwiftData with three main model entities:
 #### SwiftUI Views (watchOS)
 - **Main App**: `CareKeeperWatchApp.swift` - Minimal NavigationStack (30 lines vs iOS 250+)
 - **Caree List**: Primary view with lazy loading, pull-to-refresh
-- **Activity Tracking**: Full CRUD with Digital Crown input for quantity and time
-  - Auto-focus on time input when custom time enabled
+- **Activity Tracking**: Full CRUD with Digital Crown input for quantity, time and reminder
+  - Values are summary rows that open `CrownValueEditor` (single crown target, green focus border + glyph, −/+ buttons, presets, VoiceOver adjustable)
+  - Crown ranges come from `CrownValueScale` (stepped detents; see `technical/specs/watch-crown-input-rework.md`)
   - Save toast with reactive list updates
   - SF Symbol and emoji icon rendering
 - **Activity Details**: Complete edit functionality (notes, quantity, time)
