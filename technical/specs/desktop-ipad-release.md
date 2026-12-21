@@ -721,6 +721,8 @@ these on its own.
       of a shared caree's activity types, cached locally and synced to
       `CD_UserSettings/activityTypeOrder/<careeID>` in the private database (one record
       per caree, last writer wins), with unit tests
+  - branch: `impl/activity-type-order-service`
+  - status: `claimed`
   - plan (reviewed by Fable, 2026-12-21): reuse `CareeOrdering.ordered` (types missing
     from the personal order go after it, in the owner's order, like the caree list) and
     `CareeOrderService.encode/decode`; `CareeOrderService.swift` itself is not changed.
