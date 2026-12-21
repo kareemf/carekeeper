@@ -37,6 +37,8 @@ class WatchDataProvider: ObservableObject {
     private let reminderMetadataStore: any ReminderMetadataStoreProtocol
     /// The user's personal caree order, set on the phone; the watch only reads it.
     private let careeOrder: CareeOrderService
+    /// A participant's personal activity type order for shared carees (read only here).
+    private let activityTypeOrder: ActivityTypeOrderService
     private let logger = Logger(subsystem: "com.kareemf.CareKeeper", category: "watch-data")
     private let signposter = OSSignposter(logger: Logger(subsystem: "com.kareemf.CareKeeper", category: "watch-data-signpost"))
     private let careeRefreshThrottleInterval: TimeInterval = 60
@@ -58,7 +60,8 @@ class WatchDataProvider: ObservableObject {
         selectiveService: SelectiveCloudKitServiceProtocol? = nil,
         reminderMetadataStore: (any ReminderMetadataStoreProtocol)? = nil,
         perCareeRefreshThrottleInterval: TimeInterval = 30,
-        careeOrder: CareeOrderService? = nil
+        careeOrder: CareeOrderService? = nil,
+        activityTypeOrder: ActivityTypeOrderService? = nil
     ) {
         let resolvedCache = cacheService ?? WatchCacheService()
         self.cacheService = resolvedCache
@@ -66,6 +69,7 @@ class WatchDataProvider: ObservableObject {
         self.reminderMetadataStore = reminderMetadataStore ?? ActivityReminderMetadataStore.shared
         self.perCareeRefreshThrottleInterval = perCareeRefreshThrottleInterval
         self.careeOrder = careeOrder ?? .shared
+        self.activityTypeOrder = activityTypeOrder ?? .shared
 
         guard resolvedCache.isAppGroupAvailable else {
             logger.warning("⚠️ Watch cache disabled: app group container unavailable.")
@@ -79,7 +83,11 @@ class WatchDataProvider: ObservableObject {
         for caree in cachedCarees {
             let cachedActivityTypes = resolvedCache.loadActivityTypes(for: caree.id)
             if !cachedActivityTypes.isEmpty {
-                activityTypesByCaree[caree.id] = cachedActivityTypes
+                activityTypesByCaree[caree.id] = Self.displayOrder(
+                    cachedActivityTypes,
+                    isShared: caree.isShared,
+                    personal: self.activityTypeOrder.order(for: caree.id)
+                )
             }
 
             let cachedActivities = resolvedCache.loadRecentActivities(for: caree.id)
@@ -216,11 +224,27 @@ class WatchDataProvider: ObservableObject {
 
     /// Load activity types ONLY when user opens caree detail
     /// - Parameter careeID: ID of the caree
+    /// A shared caree's activity types in the user's personal order; owned carees keep the
+    /// owner's order (`listOrder`) and never use the personal order.
+    private nonisolated static func displayOrder(
+        _ types: [ActivityTypeSnapshot],
+        isShared: Bool,
+        personal: [UUID]
+    ) -> [ActivityTypeSnapshot] {
+        guard isShared else { return types }
+        return CareeOrdering.ordered(types, by: personal, id: \.id)
+    }
+
+    private func displayOrder(_ types: [ActivityTypeSnapshot], careeID: UUID) -> [ActivityTypeSnapshot] {
+        let isShared = carees.first(where: { $0.id == careeID })?.isShared ?? false
+        return Self.displayOrder(types, isShared: isShared, personal: isShared ? activityTypeOrder.order(for: careeID) : [])
+    }
+
     func loadActivityTypes(for careeID: UUID, force: Bool = false) async {
         if cacheService.isAppGroupAvailable, activityTypesByCaree[careeID] == nil {
             let cachedTypes = cacheService.loadActivityTypes(for: careeID)
             if !cachedTypes.isEmpty {
-                activityTypesByCaree[careeID] = cachedTypes
+                activityTypesByCaree[careeID] = displayOrder(cachedTypes, careeID: careeID)
             }
         }
 
@@ -262,7 +286,8 @@ class WatchDataProvider: ObservableObject {
 
                 guard !Task.isCancelled else { return }
 
-                activityTypesByCaree[careeID] = types
+                activityTypesByCaree[careeID] = displayOrder(types, careeID: careeID)
+                // The cache keeps the owner's order; the personal order is applied on load.
                 if cacheService.isAppGroupAvailable {
                     cacheService.saveActivityTypes(types, for: careeID)
                 } else {
@@ -270,6 +295,17 @@ class WatchDataProvider: ObservableObject {
                 }
                 logger.info("✅ Loaded \(types.count) activity types")
                 lastActivityTypesRefreshDates[careeID] = Date()
+
+                // A shared caree: pick up a personal order changed on the phone, then reapply
+                // unless this load was replaced or the user left the caree meanwhile.
+                if caree.isShared {
+                    await activityTypeOrder.refresh(careeID: careeID)
+                    guard !Task.isCancelled, activityTypesByCaree[careeID] != nil else { return }
+                    let ordered = displayOrder(types, careeID: careeID)
+                    if activityTypesByCaree[careeID]?.map(\.id) != ordered.map(\.id) {
+                        activityTypesByCaree[careeID] = ordered
+                    }
+                }
 
             } catch {
                 logger.error("❌ Failed to load activity types: \(error.localizedDescription)")
