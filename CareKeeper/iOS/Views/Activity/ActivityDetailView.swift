@@ -240,16 +240,10 @@ struct ActivityDetailView: View {
     private func reminderSection(for activity: Activity) -> some View {
         Section {
             if isEditing {
-                Toggle(NSLocalizedString("Set Reminder", comment: "Reminder toggle"), isOn: $reminderEnabled.animation())
-                    .onChange(of: reminderEnabled) { _, newValue in
-                        if !newValue, activity.reminderDueDate != nil {
-                            showReminderDisableConfirmation = true
-                            reminderEnabled = true
-                        }
-                        if newValue, activity.reminderDueDate == nil {
-                            reminderDate = defaultReminderDate()
-                        }
-                    }
+                Toggle(
+                    NSLocalizedString("Set Reminder", comment: "Reminder toggle"),
+                    isOn: reminderToggleBinding(for: activity).animation()
+                )
 
                 if activity.reminderSource == .watch,
                    activity.reminderIdentifier == nil,
@@ -299,7 +293,9 @@ struct ActivityDetailView: View {
             isPresented: $showReminderDisableConfirmation
         ) {
             Button(NSLocalizedString("Remove", comment: "Remove reminder"), role: .destructive) {
-                reminderEnabled = false
+                withAnimation {
+                    reminderEnabled = false
+                }
                 showReminderDisableConfirmation = false
                 reminderInfoMessage = nil
             }
@@ -312,6 +308,30 @@ struct ActivityDetailView: View {
         }
     }
     
+    /// The toggle's binding. Only the user's switch is routed through `ReminderToggleAction`;
+    /// the confirmation's "Remove" sets `reminderEnabled` directly and so stays off.
+    private func reminderToggleBinding(for activity: Activity) -> Binding<Bool> {
+        Binding(
+            get: { reminderEnabled },
+            set: { isOn in
+                switch ReminderToggleAction.forUserSwitch(
+                    to: isOn,
+                    hasScheduledReminder: activity.reminderDueDate != nil
+                ) {
+                case let .turnOn(useDefaultDate):
+                    if useDefaultDate {
+                        reminderDate = defaultReminderDate()
+                    }
+                    reminderEnabled = true
+                case .turnOff:
+                    reminderEnabled = false
+                case .askBeforeRemoving:
+                    showReminderDisableConfirmation = true
+                }
+            }
+        )
+    }
+
     private func locationSection(for activity: Activity) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(NSLocalizedString("Location", comment: "Location section title"))
