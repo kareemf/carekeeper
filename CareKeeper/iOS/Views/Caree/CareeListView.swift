@@ -13,10 +13,14 @@ struct CareeListView: View {
     @State private var reorderTask: Task<Void, Never>?
     /// Caree IDs pushed onto the stack; a deep link replaces it to open one caree.
     @State private var path: [UUID] = []
+    /// Activity opened by a notification tap, presented once confirmed in the cache.
+    @State private var deepLinkActivity: DeepLinkActivity?
+    @State private var deepLinkTask: Task<Void, Never>?
 
     // Pure CloudKit architecture: Cache service as source of truth
     @EnvironmentObject private var cloudKitService: CloudKitDataService
     @EnvironmentObject private var sharedRecordsService: CloudKitSharedRecordsService
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
 
     /// Cache service from cloudKitService (already initialized at app level)
     private var cacheService: LocalCacheService? {
@@ -149,6 +153,14 @@ struct CareeListView: View {
                 Task {
                     await refreshAllCarees(initial: allCarees.isEmpty)
                 }
+                handlePendingDeepLink()
+            }
+            // @Published emits in willSet: hop to the main queue so take() sees the new target.
+            .onReceive(deepLinkRouter.$pendingTarget.compactMap(\.self).receive(on: DispatchQueue.main)) { _ in
+                handlePendingDeepLink()
+            }
+            .sheet(item: $deepLinkActivity) { item in
+                ActivityDetailView(activityID: item.id)
             }
             .modifier(DataObservers(
                 sharedRecordsService: sharedRecordsService,
@@ -491,6 +503,56 @@ struct CareeListView: View {
         }
     }
 
+    // MARK: - Deep links
+
+    /// Takes a pending notification-tap target once the cache exists, then navigates to it.
+    private func handlePendingDeepLink() {
+        guard cacheService != nil, let target = deepLinkRouter.take() else { return }
+        deepLinkTask?.cancel()
+        deepLinkTask = Task { await openDeepLink(target) }
+    }
+
+    /// Closes any open sheet, shows the caree, then the activity if it is in the cache.
+    @MainActor
+    private func openDeepLink(_ target: DeepLinkTarget) async {
+        await PresentedSheetDismisser.dismissAll()
+        deepLinkActivity = nil
+        path = [target.careeID]
+
+        let activityID = await deepLinkResolver.resolve(target)
+        guard !Task.isCancelled, let activityID else { return }
+        deepLinkActivity = DeepLinkActivity(id: activityID)
+    }
+
+    private var deepLinkResolver: DeepLinkActivityResolver {
+        DeepLinkActivityResolver(
+            isActivityCached: { activityID in
+                // Same lookup ActivityDetailView uses.
+                guard let cacheService else { return false }
+                return (cacheService.myCarees + cacheService.sharedCarees).contains { caree in
+                    caree.activities?.contains(where: { $0.id == activityID }) ?? false
+                }
+            },
+            careeKind: { careeID in
+                if cacheService?.sharedCarees.contains(where: { $0.id == careeID }) == true { return .shared }
+                if cacheService?.myCarees.contains(where: { $0.id == careeID }) == true { return .owned }
+                return .unknown
+            },
+            refreshShared: {
+                await sharedRecordsService.fetchSharedCarees()
+                await cacheService?.refreshPublishedProperties()
+            },
+            refreshOwned: {
+                do {
+                    try await cloudKitService.refreshOwnedCareesFromCloudKit()
+                } catch {
+                    AppLogger.cloudkit.warning("⚠️ Deep link owned refresh failed: \(error.localizedDescription)")
+                }
+                await cacheService?.refreshPublishedProperties()
+            }
+        )
+    }
+
     // MARK: - Backup/Restore
 
     #if os(iOS)
@@ -596,6 +658,11 @@ struct CareeListView: View {
             await refreshAllCarees()
         }
     }
+}
+
+/// Identifies the activity sheet a deep link presents.
+private struct DeepLinkActivity: Identifiable {
+    let id: UUID
 }
 
 // MARK: - View Modifiers

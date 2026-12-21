@@ -169,6 +169,7 @@ struct CareKeeperApp: App {
                 .environmentObject(sharedRecordsService)
                 .environmentObject(sharedDataService)
                 .environmentObject(pendingActivityBuffer)
+                .environmentObject(appDelegate.deepLinkRouter)
                 .task {
                     // Initialize cache service with its own persisted ModelContainer
                     if cacheService == nil {
