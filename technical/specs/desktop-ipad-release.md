@@ -74,8 +74,9 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 7. **iPhone:** apart from the Phase 0 fixes, what the user sees and can do is
    unchanged. Existing unit and UI tests pass unmodified, and before/after screenshots
    match.
-8. **Watch:** the only watch source change is applying the personal caree order in
-   `WatchDataProvider`. Nothing else under `CareKeeper Watch App/`, `CareKeeper/watchOS/`
+8. **Watch:** the only watch source changes are applying the personal caree order and,
+   for shared carees, the personal activity type order in `WatchDataProvider` (the second
+   approved by the owner, 2026-12-21). Nothing else under `CareKeeper Watch App/`, `CareKeeper/watchOS/`
    or `CareKeeper Widget/` changes, and the iPhone archive still embeds the watch app and
    the iOS widget.
 9. No CloudKit schema change.
@@ -95,7 +96,8 @@ does not feel good enough, or a menu bar quick-log becomes a goal.
 - **Do not change `CareKeeper/Shared/` semantics.** That folder compiles into the watch
   app. Mac-only code goes in `CareKeeper/iOS/` behind
   `#if targetEnvironment(macCatalyst)`, or in a new `CareKeeper/iOS/Mac/` folder. The
-  exceptions are two **new** files, `DeepLinkRouter` and `CareeOrderService` (Phase 0).
+  exceptions are three **new** files, `DeepLinkRouter`, `CareeOrderService` and
+  `ActivityTypeOrderService` (Phase 0; the third approved by the owner, 2026-12-21).
   They add types and change no existing one. Both must compile for watchOS, so no UIKit.
 - **No CloudKit schema changes.** The watch depends on fields such as `CD_id` and
   `CD_creatorUserRecordID` exactly as they are. No new record types or fields.
@@ -712,6 +714,34 @@ these on its own.
     to a caree, drag that caree's activity types, pull to refresh: the order holds, and
     the owner's device shows it after a refresh. Separately, a failed shared reorder
     shows no alert (see Follow-up Findings).
+  - superseded (2026-12-21): the owner chose a personal order for participants instead of
+    letting them change the shared order. The shared save routing is replaced by the
+    personal activity type order tasks below; its owner check no longer applies.
+- [ ] Add `ActivityTypeOrderService` in `Shared/Services`: a participant's personal order
+      of a shared caree's activity types, cached locally and synced to
+      `CD_UserSettings/activityTypeOrder/<careeID>` in the private database (one record
+      per caree, last writer wins), with unit tests
+  - plan (reviewed by Fable, 2026-12-21): reuse `CareeOrdering.ordered` (types missing
+    from the personal order go after it, in the owner's order, like the caree list) and
+    `CareeOrderService.encode/decode`; `CareeOrderService.swift` itself is not changed.
+    One app-group defaults key holds every caree's order; saves are debounced and
+    serialized per caree; a refresh is skipped while that caree's save is pending and
+    ignored if a local change happened meanwhile. No CloudKit schema change.
+- [ ] iPhone: on a shared caree, show the personal order on the caree screen, the Track
+      Activity picker and the activity list filter, and save a drag as the personal
+      order; owned carees unchanged
+  - plan: display goes through a helper gated on `caree.isShared` (owned carees return
+    `sortedActivityTypes` untouched); `ActivityTypeOrderSaver` becomes the drag decision
+    (shared: personal order, no CloudKit write, no `listOrder` change; owned: today's
+    owned save), unit tested; the drag indexes the same list the screen shows; the
+    personal order refreshes when the caree opens and on pull to refresh.
+- [ ] Watch: apply the personal activity type order for shared carees in
+      `WatchDataProvider` (launch preload, cache load, network load), read only
+  - plan: service injected like `careeOrder`; the cache keeps the owner's order; after a
+    network load, refresh the personal order and reapply unless the load was cancelled
+    or the caree's types were cleared; owned carees never touch the store.
+- [ ] **(person)** Verify the personal activity type order: two accounts sharing a caree,
+      the participant's second device and watch
 
 ### Phase 1: Safety net
 
@@ -830,8 +860,14 @@ Found while implementing; outside the task in hand, so recorded here rather than
   committed). With no account the app shows a "This request requires an authenticated
   account" alert at launch, which the checks dismiss.
 - **Fixed in Phase 0: activity types on a shared caree could not be reordered.** See the
-  Phase 0 task "Fix reordering activity types on a shared caree".
-- **A failed reorder on a shared caree shows no alert.** `persistActivityTypeOrder` reaches
+  Phase 0 personal activity type order tasks (participants now reorder a personal copy).
+- **A participant editing an activity type writes their local `listOrder` to the shared
+  record** (`CloudKitSharedDataService.updateActivityType` sets `CD_listOrder`). With the
+  personal order a participant's local `listOrder` is never changed, but a stale local
+  value can still overwrite an owner's concurrent reorder. Pre-existing; not changed.
+- **A failed reorder on a shared caree shows no alert (moot for reorders since the
+  personal order: a shared drag no longer saves to CloudKit from the view).**
+  `persistActivityTypeOrder` reaches
   its error branch (the log shows the refresh that follows) and sets `error`, but no
   alert appears for a shared caree; the same failure on an owned caree shows "Failed to
   update activity type order". Setting the alert after the refresh instead (the refresh
