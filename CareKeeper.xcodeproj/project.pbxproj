@@ -34,6 +34,7 @@
 		27A560CC898569156958BDE5 /* ActivityReminderMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA86B6B432A36E2F2D65828 /* ActivityReminderMetadata.swift */; };
 		2836957475CAA1275203E0CC /* CloudKitNotificationAuthorFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6D51CC5BA7BB6ED7403E730 /* CloudKitNotificationAuthorFilterTests.swift */; };
 		2A644DC452002968F6029206 /* ActivityReminderMetadataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D283FCFD5C9A7F7537A4A68D /* ActivityReminderMetadataTests.swift */; };
+		2AE66C140A00E91D875227AC /* CancellationErrors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D69D12BB2B319DB9209C09C /* CancellationErrors.swift */; };
 		2AE6F0B5667E58000BF31695 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A8D35563F0827622269172EA /* Assets.xcassets */; };
 		2B35CC212777BDD33EC5F138 /* CloudKitConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F4015C2BC2F6B99E499249 /* CloudKitConfig.swift */; };
 		2BF1D1726E96E5DEB843604A /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8A15DD7991742E0B0DA3CCA2 /* WebKit.framework */; };
@@ -155,6 +156,7 @@
 		C9C32C228668877A98E7F501 /* CareeImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 909E249A28330C66DACA9391 /* CareeImportService.swift */; };
 		C9E1E362699ACB7AB49C65D8 /* CareeExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7D36821368CA28F045AC5E /* CareeExportService.swift */; };
 		CA4AA98B2955FFABE11480C4 /* CareKeeperWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3F6079C2D611AE02903EA9 /* CareKeeperWidgetBundle.swift */; };
+		CED24E674684BA64A62C5DD8 /* CancellationErrorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CAABF0E406B89019076ABF7 /* CancellationErrorsTests.swift */; };
 		D1D6E164F1F662FBFC78FE84 /* CloudKitSyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68AF7DA3BF1B49A663BF7F2 /* CloudKitSyncStatusView.swift */; };
 		D3DB6ABF7170CD31365E7C0C /* Caree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64492941EF7F5D103F0861FA /* Caree.swift */; };
 		D4F2FBCD7E59BC73FE23278F /* MemoryMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0CB17473EB4DF0846409CC /* MemoryMonitor.swift */; };
@@ -297,6 +299,8 @@
 		259C7037CC970D88FF512FA5 /* CareeShareButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeShareButton.swift; sourceTree = "<group>"; };
 		2606EF2CF9DC30ED71920DFB /* CloudKitSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitSyncService.swift; sourceTree = "<group>"; };
 		26DB80B4F46A04B3C923063E /* ReminderPermissionError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderPermissionError.swift; sourceTree = "<group>"; };
+		2CAABF0E406B89019076ABF7 /* CancellationErrorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CancellationErrorsTests.swift; sourceTree = "<group>"; };
+		2D69D12BB2B319DB9209C09C /* CancellationErrors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CancellationErrors.swift; sourceTree = "<group>"; };
 		2ED4DE07ACF9F16C98EB7D46 /* CrownValueScaleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueScaleTests.swift; sourceTree = "<group>"; };
 		30F4015C2BC2F6B99E499249 /* CloudKitConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitConfig.swift; sourceTree = "<group>"; };
 		35241BD9DD069F129F57CEBB /* ShareAcceptanceRefresher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareAcceptanceRefresher.swift; sourceTree = "<group>"; };
@@ -440,6 +444,7 @@
 				D283FCFD5C9A7F7537A4A68D /* ActivityReminderMetadataTests.swift */,
 				B9427CFA7993E809BA9C6AD5 /* ActivityTests.swift */,
 				F7FC66039C53C043A170CDEB /* ActivityTypeTests.swift */,
+				2CAABF0E406B89019076ABF7 /* CancellationErrorsTests.swift */,
 				602A75653E2F86CB58273405 /* CareeTests.swift */,
 				8FDD5616910469391921CCEB /* CaregiverDisplayNameServiceTests.swift */,
 				B6D51CC5BA7BB6ED7403E730 /* CloudKitNotificationAuthorFilterTests.swift */,
@@ -761,6 +766,7 @@
 		EFBFFC1BB70256B45C4DB649 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				2D69D12BB2B319DB9209C09C /* CancellationErrors.swift */,
 				CD7D36821368CA28F045AC5E /* CareeExportService.swift */,
 				909E249A28330C66DACA9391 /* CareeImportService.swift */,
 				864595D44F7F815E63F99B04 /* CloudKitDataService.swift */,
@@ -1052,6 +1058,7 @@
 				B8A32EC2156D4341717BC8C1 /* AppDelegate.swift in Sources */,
 				DBDD85CBA40365FD7B1059C7 /* AppError.swift in Sources */,
 				35B16E1ADD16E26AC3CE8E4C /* AppLogger.swift in Sources */,
+				2AE66C140A00E91D875227AC /* CancellationErrors.swift in Sources */,
 				10F399117B45CC73C0B44831 /* CareKeeperApp.swift in Sources */,
 				668CC28D100250AACEF4E2B6 /* Caree.swift in Sources */,
 				1EBA14D1AE4CC8E257B85092 /* CareeDetailView.swift in Sources */,
@@ -1147,6 +1154,7 @@
 				5F70ED238471FE040C9B3326 /* ActivityTypeTests.swift in Sources */,
 				BEFD99EB7C2AAF4B3A7C2256 /* AppError.swift in Sources */,
 				D86A279265360BB283D27941 /* AppLogger.swift in Sources */,
+				CED24E674684BA64A62C5DD8 /* CancellationErrorsTests.swift in Sources */,
 				3AEE7A85BBCB19513CFD61CB /* Caree.swift in Sources */,
 				F308997BB6F53ACB26559A33 /* CareeTests.swift in Sources */,
 				12A8D428BD7CF17039A101A6 /* CaregiverDisplayNameService.swift in Sources */,

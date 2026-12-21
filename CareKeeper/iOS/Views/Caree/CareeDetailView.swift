@@ -321,9 +321,8 @@ struct CareeDetailView: View {
             }
         }
         .errorAlert($error)
-        .onDisappear {
-            reorderTask?.cancel()
-        }
+        // No cancel on disappear: an in-flight reorder save finishes even if the user leaves.
+        // Only a newer drag (moveActivityTypes) replaces it.
     }
     
     private func handleCacheServiceAttachment() async {
@@ -465,6 +464,9 @@ struct CareeDetailView: View {
             if let cache = cloudKitService.cacheService {
                 await cache.refreshPublishedProperties()
             }
+        } catch where CancellationErrors.isCancellation(error) {
+            // Replaced by a newer drag, which resends every type's order; nothing was lost.
+            return
         } catch {
             await MainActor.run {
                 let template = NSLocalizedString(
