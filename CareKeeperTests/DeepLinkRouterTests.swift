@@ -66,6 +66,41 @@ final class DeepLinkRouterTests: XCTestCase {
         cancellable.cancel()
     }
 
+    /// @Published emits in willSet, so a subscriber must hop to the main queue before take().
+    /// This pins the pattern views use (`.receive(on: DispatchQueue.main)`).
+    func testSubscriberThatHopsToMainQueueCanTakeTarget() {
+        let router = DeepLinkRouter()
+        let target = DeepLinkTarget(careeID: careeID, activityID: activityID)
+        let taken = expectation(description: "taken")
+        var takenTarget: DeepLinkTarget?
+        let cancellable = router.$pendingTarget
+            .compactMap(\.self)
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                takenTarget = router.take()
+                taken.fulfill()
+            }
+
+        router.open(target)
+
+        wait(for: [taken], timeout: 1)
+        XCTAssertEqual(takenTarget, target)
+        XCTAssertNil(router.pendingTarget)
+        cancellable.cancel()
+    }
+
+    func testSubscriberCreatedAfterOpenStillSeesHeldTarget() {
+        let router = DeepLinkRouter()
+        let target = DeepLinkTarget(careeID: careeID, activityID: activityID)
+        router.open(target) // e.g. a cold-launch tap, before any view exists
+
+        var seen: DeepLinkTarget?
+        let cancellable = router.$pendingTarget.compactMap(\.self).sink { seen = $0 }
+
+        XCTAssertEqual(seen, target)
+        cancellable.cancel()
+    }
+
     func testTakeOnEmptyRouterDoesNotPublish() {
         let router = DeepLinkRouter()
         var publishCount = 0

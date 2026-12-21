@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var selectedTab = 0
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
     
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -23,10 +24,15 @@ struct ContentView: View {
                 }
                 .tag(1)
         }
+        // A notification tap opens on the Carees tab; CareeListView takes the target.
+        .onReceive(deepLinkRouter.$pendingTarget.compactMap(\.self)) { _ in
+            selectedTab = 0
+        }
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(DeepLinkRouter())
         .modelContainer(PreviewContainer.shared)
 }
