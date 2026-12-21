@@ -402,12 +402,26 @@ Direction for the fix:
 - Activity types have the same false alert (`CareeDetailView.swift:398`, `:445`, and the
   cancel on disappear at `:325`). Fix both in the same task.
 
-**Still unverified: dragging a shared caree row.** `moveCarees` (`:457`) applies the drag
-offsets from the combined list to `cacheService.myCarees` alone, so dragging a **shared**
-row passes an offset beyond the owned array. That may crash or silently do nothing; it
-has not been run. A pointer on iPad and Mac makes dragging much easier to trigger. Try
-it on iPhone. If it misbehaves, fix it in its own commit with
-`.moveDisabled(caree.isShared)` on the row.
+**Confirmed: dragging a shared caree row misbehaves.** The owner's alert above came from
+dragging a **shared** caree. The intent in the code is that only owned carees reorder
+(shared ones keep their owner's order), but nothing enforces it:
+
+- `moveCarees` (`:457`) takes drag offsets that index the combined list (owned, then
+  shared) and applies them to `cacheService.myCarees` alone. A shared row's offset is
+  past the end of the owned array, and so is the drop position when an owned row is
+  dropped below a shared one.
+- It did not crash for the owner. For the alert to appear a save must have started, which
+  means the out-of-range move changed the owned order. Exactly how the owned carees were
+  rearranged was not recorded. The row then snaps back, because shared carees are always
+  re-appended after owned ones, which invites a second drag, and a second drag is what
+  cancels the first save.
+
+Direction for the fix, in its own commit:
+
+- Add `.moveDisabled(caree.isShared)` to the row so shared carees cannot be picked up.
+- Make the move itself safe regardless: ignore source offsets at or beyond the owned
+  count, and clamp the destination to the owned count. Put that arithmetic in a small
+  pure function so it can be unit tested without a view.
 
 ### Regression safety
 
@@ -441,8 +455,8 @@ these on its own.
 - [ ] Fix reorder saving for carees and activity types: a cancelled save is not an
       error, a superseded save loses no change, and leaving the screen does not abandon
       a save
-- [ ] Try dragging a shared caree row on iPhone; if it misbehaves, guard it with
-      `.moveDisabled`
+- [ ] Stop shared carees being reordered: `.moveDisabled` on shared rows, and a
+      unit-tested move that ignores out-of-range sources and clamps the drop position
 
 ### Phase 1: Safety net
 
