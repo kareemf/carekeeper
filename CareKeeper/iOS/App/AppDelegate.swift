@@ -7,6 +7,9 @@ import UserNotifications
 class AppDelegate: UIResponder, UIApplicationDelegate {
     private let logger = AppLogger.cloudkit
 
+    /// Receives notification taps; views take the target to navigate.
+    let deepLinkRouter = DeepLinkRouter()
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -114,20 +117,14 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
 
         // Handle notification tap via UserNotificationService
         let service = UserNotificationService.shared
-        if let ids = service.handleNotificationTap(response) {
-            logger.info("🔗 Deep linking to activity: \(ids.activityID ?? UUID()) for caree: \(ids.careeID ?? UUID())")
+        if let ids = service.handleNotificationTap(response), let careeID = ids.careeID {
+            logger.info("🔗 Deep linking to activity: \(ids.activityID ?? UUID()) for caree: \(careeID)")
 
-            // Post notification for deep linking
-            // The app will handle this in the appropriate view
+            // Hold the target until a view takes it; on a cold launch no view exists yet.
+            let target = DeepLinkTarget(careeID: careeID, activityID: ids.activityID)
+            let router = deepLinkRouter
             await MainActor.run {
-                NotificationCenter.default.post(
-                    name: NSNotification.Name("OpenActivityDetail"),
-                    object: nil,
-                    userInfo: [
-                        "activityID": ids.activityID as Any,
-                        "careeID": ids.careeID as Any,
-                    ]
-                )
+                router.open(target)
             }
         }
     }

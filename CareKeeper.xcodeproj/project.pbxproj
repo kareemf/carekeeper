@@ -43,6 +43,7 @@
 		35A111AF55B573A16857946D /* ReminderSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEB4424B6CD75A6D7DD1B7EE /* ReminderSchedulerTests.swift */; };
 		35B16E1ADD16E26AC3CE8E4C /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9848D72C9BBFC2CAB5E6D661 /* AppLogger.swift */; };
 		35E82BCD255A36176DE06FEC /* MetricsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A931C81A5ED3A43CBAECAC /* MetricsManager.swift */; };
+		37605FC1D6F767F41340A2EA /* DeepLinkRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E21B55A9589D73C23AF0442C /* DeepLinkRouterTests.swift */; };
 		389311D1F0430C2B8EFB0ECB /* CareeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C3E57DFB34FB3E1A7DDCFA /* CareeListView.swift */; };
 		38A437557F886D7546B39ED8 /* SelectiveCloudKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72D787FBD712217235C66AD /* SelectiveCloudKitService.swift */; };
 		38BE6F5D581B2A41213F12A9 /* CloudKitConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F4015C2BC2F6B99E499249 /* CloudKitConfig.swift */; };
@@ -93,6 +94,7 @@
 		70BDB6AFB29853B326E1743C /* CloudKitConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F4015C2BC2F6B99E499249 /* CloudKitConfig.swift */; };
 		73EF8777FD02248038A72C2B /* ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF4BD38CBFBB8FF9F46CE8A /* ErrorAlert.swift */; };
 		751E2ACE37527AC8019AD2AB /* CloudKitSharedRecordsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 850E95460BA25DE867600209 /* CloudKitSharedRecordsService.swift */; };
+		76DD41765E4F0EB74263C185 /* DeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 828F0BEF753341E69CA1666F /* DeepLinkRouter.swift */; };
 		77FB28373A76809806323253 /* ActivityReminderMetadataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 106ED8FB62F241B81C96AE81 /* ActivityReminderMetadataStore.swift */; };
 		79D2D91E0AA09CE1B70489DB /* FileLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF53BD91CA672373C73D285 /* FileLogger.swift */; };
 		7A2BB82649AD27703CFCE99C /* WatchDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01BCEBD704F9701E5F4440BD /* WatchDataProvider.swift */; };
@@ -110,6 +112,7 @@
 		8C2865CB4F348086ACFC501D /* CrownValueScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE8BCCF8FCA731979DE764C /* CrownValueScale.swift */; };
 		8F2194CBA6222D0750709903 /* ActivityReminderMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA86B6B432A36E2F2D65828 /* ActivityReminderMetadata.swift */; };
 		930B14ABC3D4F90FFED9BF7A /* ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF4BD38CBFBB8FF9F46CE8A /* ErrorAlert.swift */; };
+		94879CCE2C8B83159EF0A5E2 /* DeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 828F0BEF753341E69CA1666F /* DeepLinkRouter.swift */; };
 		95165D5FC6F608B99D0F1EA0 /* WatchCacheService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF447B47F331C1AC5E93FB9 /* WatchCacheService.swift */; };
 		954AF1830552A69BBBBF3E75 /* ActivityTypeRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 194DC4FBABE800B5E10FB6CB /* ActivityTypeRowView.swift */; };
 		9577A1CBFF2D0CA7A596DF2E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E16FBE8C16D3C0D2B5A0DD7F /* Assets.xcassets */; };
@@ -175,6 +178,7 @@
 		E44F1C68D87524DF19151D67 /* ReminderDateValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61F64CE817504B5554861754 /* ReminderDateValidator.swift */; };
 		E4A4219A8E4A338CED84E1FE /* CloudKitUserIdentityServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7CC0D631F4BAA00F634E39 /* CloudKitUserIdentityServiceTests.swift */; };
 		E5A238654E741E8FFFA199EB /* SnapshotCodableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054BD6209D8813C92EC12F97 /* SnapshotCodableTests.swift */; };
+		E6537BEDFBE41CBC02CC53A8 /* DeepLinkRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 828F0BEF753341E69CA1666F /* DeepLinkRouter.swift */; };
 		E6EDA6DEEF494275463B0C56 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE48EB682E50DF9AB2518345 /* LocationManager.swift */; };
 		E7247A81A38C2D8E04F3F233 /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3C92BA7C6FAC2EA172D01D /* AppError.swift */; };
 		E857E2EE9CB00A136C7887FB /* CrownValueEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF6DB8E936E1F2571C0725B /* CrownValueEditor.swift */; };
@@ -323,6 +327,7 @@
 		785FA28D76B619F588FF3D80 /* CloudKitRetryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitRetryService.swift; sourceTree = "<group>"; };
 		79E3642CDD5DAF433EB9D083 /* CareKeeperUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CareKeeperUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7BC7DE2D93431F84A97EC1F8 /* CloudKitRecordConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitRecordConverter.swift; sourceTree = "<group>"; };
+		828F0BEF753341E69CA1666F /* DeepLinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouter.swift; sourceTree = "<group>"; };
 		831C541FA572C54096F3E1A6 /* UserNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserNotificationService.swift; sourceTree = "<group>"; };
 		8437D59195E6520DF4FF83E4 /* SharingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingView.swift; sourceTree = "<group>"; };
 		850E95460BA25DE867600209 /* CloudKitSharedRecordsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitSharedRecordsService.swift; sourceTree = "<group>"; };
@@ -375,6 +380,7 @@
 		DDE8BCCF8FCA731979DE764C /* CrownValueScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrownValueScale.swift; sourceTree = "<group>"; };
 		DED05DD2188ACDFC8B05CE91 /* ActivityTypeIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeIconView.swift; sourceTree = "<group>"; };
 		E16FBE8C16D3C0D2B5A0DD7F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E21B55A9589D73C23AF0442C /* DeepLinkRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouterTests.swift; sourceTree = "<group>"; };
 		E93D6D14A160A0351CA05166 /* CareeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeDetailView.swift; sourceTree = "<group>"; };
 		EBFD8ECE39C3D7E485F22C08 /* PreviewContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewContainer.swift; sourceTree = "<group>"; };
 		EDE158BE83AA1B901E59A4D5 /* ShareAcceptanceRefresherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareAcceptanceRefresherTests.swift; sourceTree = "<group>"; };
@@ -434,6 +440,7 @@
 				63A64F944DF0ED2602D80339 /* CloudKitSharedRecordsServiceZoneNotificationTests.swift */,
 				9B7CC0D631F4BAA00F634E39 /* CloudKitUserIdentityServiceTests.swift */,
 				2ED4DE07ACF9F16C98EB7D46 /* CrownValueScaleTests.swift */,
+				E21B55A9589D73C23AF0442C /* DeepLinkRouterTests.swift */,
 				995AE9FBAB67BBA06AB4BD3A /* PendingActivityBufferTests.swift */,
 				D0DD98F406B70AB77752F4BC /* ReminderDateValidatorTests.swift */,
 				BEB4424B6CD75A6D7DD1B7EE /* ReminderSchedulerTests.swift */,
@@ -527,6 +534,7 @@
 				3E716C2C388DE5CE91B5AA48 /* CloudKitNotificationAuthorFilter.swift */,
 				785FA28D76B619F588FF3D80 /* CloudKitRetryService.swift */,
 				463CCDB1E2153D7D791165DC /* CloudKitUserIdentityService.swift */,
+				828F0BEF753341E69CA1666F /* DeepLinkRouter.swift */,
 				AAF53BD91CA672373C73D285 /* FileLogger.swift */,
 				BE48EB682E50DF9AB2518345 /* LocationManager.swift */,
 				DC0CB17473EB4DF0846409CC /* MemoryMonitor.swift */,
@@ -1063,6 +1071,7 @@
 				DD39EE6D934D4373C14E86EA /* CloudSharingView.swift in Sources */,
 				4B3EF7D06655DA8BB467DAEF /* ContentView.swift in Sources */,
 				F3F24B555EA42C2388667E67 /* CrownValueScale.swift in Sources */,
+				94879CCE2C8B83159EF0A5E2 /* DeepLinkRouter.swift in Sources */,
 				3CA00DBB1C38C1CB2B9C9A7D /* DisplayNamePromptModifier.swift in Sources */,
 				73EF8777FD02248038A72C2B /* ErrorAlert.swift in Sources */,
 				7079125602410C9A9A13E439 /* FileLogger.swift in Sources */,
@@ -1140,6 +1149,8 @@
 				5234EE02307E68A986F3C352 /* CloudKitUserIdentityService.swift in Sources */,
 				E4A4219A8E4A338CED84E1FE /* CloudKitUserIdentityServiceTests.swift in Sources */,
 				1F69972D56ADC4739E610688 /* CrownValueScaleTests.swift in Sources */,
+				E6537BEDFBE41CBC02CC53A8 /* DeepLinkRouter.swift in Sources */,
+				37605FC1D6F767F41340A2EA /* DeepLinkRouterTests.swift in Sources */,
 				8B99E46297CE77B9634F7E7F /* FileLogger.swift in Sources */,
 				E6EDA6DEEF494275463B0C56 /* LocationManager.swift in Sources */,
 				B0DE11638602B0D68F47A647 /* MemoryMonitor.swift in Sources */,
@@ -1187,6 +1198,7 @@
 				DF947EA7517442C5444A611F /* CloudKitUserIdentityService.swift in Sources */,
 				E857E2EE9CB00A136C7887FB /* CrownValueEditor.swift in Sources */,
 				8C2865CB4F348086ACFC501D /* CrownValueScale.swift in Sources */,
+				76DD41765E4F0EB74263C185 /* DeepLinkRouter.swift in Sources */,
 				930B14ABC3D4F90FFED9BF7A /* ErrorAlert.swift in Sources */,
 				79D2D91E0AA09CE1B70489DB /* FileLogger.swift in Sources */,
 				20CCA053BB059C5AC15B6FC4 /* LocationManager.swift in Sources */,
