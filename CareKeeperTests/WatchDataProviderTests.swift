@@ -458,8 +458,10 @@ final class MockSelectiveCloudKitService: SelectiveCloudKitServiceProtocol {
     var recentActivitiesByCaree: [UUID: [ActivitySnapshot]] = [:]
     var activityTypeFetchCount: [UUID: Int] = [:]
     var recentActivityFetchCount: [UUID: Int] = [:]
+    /// Returned by fetchAllCarees, in the order the real service uses (owned by listOrder, then shared).
+    var allCarees: [CareeSnapshot] = []
 
-    func fetchAllCarees(includeImages: Bool) async throws -> [CareeSnapshot] { [] }
+    func fetchAllCarees(includeImages: Bool) async throws -> [CareeSnapshot] { allCarees }
 
     func fetchCareeImage(for careeID: UUID, zoneName: String, zoneOwnerName: String?, isShared: Bool) async throws -> Data? {
         nil

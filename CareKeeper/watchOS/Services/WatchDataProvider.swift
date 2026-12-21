@@ -35,6 +35,8 @@ class WatchDataProvider: ObservableObject {
     private let selectiveService: SelectiveCloudKitServiceProtocol
     private let cacheService: WatchCacheService
     private let reminderMetadataStore: any ReminderMetadataStoreProtocol
+    /// The user's personal caree order, set on the phone; the watch only reads it.
+    private let careeOrder: CareeOrderService
     private let logger = Logger(subsystem: "com.kareemf.CareKeeper", category: "watch-data")
     private let signposter = OSSignposter(logger: Logger(subsystem: "com.kareemf.CareKeeper", category: "watch-data-signpost"))
     private let careeRefreshThrottleInterval: TimeInterval = 60
@@ -55,13 +57,15 @@ class WatchDataProvider: ObservableObject {
         cacheService: WatchCacheService? = nil,
         selectiveService: SelectiveCloudKitServiceProtocol? = nil,
         reminderMetadataStore: (any ReminderMetadataStoreProtocol)? = nil,
-        perCareeRefreshThrottleInterval: TimeInterval = 30
+        perCareeRefreshThrottleInterval: TimeInterval = 30,
+        careeOrder: CareeOrderService? = nil
     ) {
         let resolvedCache = cacheService ?? WatchCacheService()
         self.cacheService = resolvedCache
         self.selectiveService = selectiveService ?? SelectiveCloudKitService()
         self.reminderMetadataStore = reminderMetadataStore ?? ActivityReminderMetadataStore.shared
         self.perCareeRefreshThrottleInterval = perCareeRefreshThrottleInterval
+        self.careeOrder = careeOrder ?? .shared
 
         guard resolvedCache.isAppGroupAvailable else {
             logger.warning("⚠️ Watch cache disabled: app group container unavailable.")
@@ -163,6 +167,9 @@ class WatchDataProvider: ObservableObject {
                     await fetchMissingCareeImages(into: &mergedCarees, forceRefresh: force)
                 }
 
+                // Personal order (owned and shared together); carees not in it keep the fetched order.
+                mergedCarees = CareeOrdering.ordered(mergedCarees, by: careeOrder.order)
+
                 carees = mergedCarees
                 if cacheService.isAppGroupAvailable {
                     cacheService.saveCarees(mergedCarees)
@@ -177,6 +184,16 @@ class WatchDataProvider: ObservableObject {
                 if force || !CaregiverDisplayNameService.shared.hasDisplayName {
                     if let name = await CaregiverDisplayNameService.shared.fetchFromCloudKit() {
                         logger.info("✅ Synced display name from CloudKit: \(name, privacy: .public)")
+                    }
+                }
+
+                // Pick up a reorder made on the phone; on failure the last known order stays.
+                await careeOrder.refresh()
+                let reordered = CareeOrdering.ordered(carees, by: careeOrder.order)
+                if reordered.map(\.id) != carees.map(\.id) {
+                    carees = reordered
+                    if cacheService.isAppGroupAvailable {
+                        cacheService.saveCarees(reordered)
                     }
                 }
 
