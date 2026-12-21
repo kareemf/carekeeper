@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0160CB3BC2DD02B57E21CF7B /* ActivityTypeOrderSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E48D9A9EB1C2957AAF830D8 /* ActivityTypeOrderSaver.swift */; };
 		07E476CC1FB5FA111AF2DA60 /* CareKeeperWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3F6079C2D611AE02903EA9 /* CareKeeperWidgetBundle.swift */; };
 		08B8FF3C5031A3F49BE3DFAC /* CloudKitRetryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785FA28D76B619F588FF3D80 /* CloudKitRetryService.swift */; };
 		0926CDA6F7CE4E60B34B5A04 /* ShareAcceptanceRefresher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35241BD9DD069F129F57CEBB /* ShareAcceptanceRefresher.swift */; };
@@ -40,6 +41,7 @@
 		2B35CC212777BDD33EC5F138 /* CloudKitConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F4015C2BC2F6B99E499249 /* CloudKitConfig.swift */; };
 		2BF1D1726E96E5DEB843604A /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8A15DD7991742E0B0DA3CCA2 /* WebKit.framework */; };
 		2C10919F9EC1E6254D54F93B /* ActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74AAF2CA7657295C86F2D04 /* ActivityType.swift */; };
+		30828FB120657A31A3212AE8 /* ActivityTypeOrderSaverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D223C2ACF72D9E8172A46E25 /* ActivityTypeOrderSaverTests.swift */; };
 		30EDBCDDE1471F92D6A2F9CA /* ActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74AAF2CA7657295C86F2D04 /* ActivityType.swift */; };
 		33622250E055DB47A03D4F28 /* CareKeeper iOS Widget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BCF7E6083724B5F36702BEB6 /* CareKeeper iOS Widget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		35A111AF55B573A16857946D /* ReminderSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEB4424B6CD75A6D7DD1B7EE /* ReminderSchedulerTests.swift */; };
@@ -318,6 +320,7 @@
 		3A17CE075B1FC7D43A1F8661 /* ReminderToggleAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderToggleAction.swift; sourceTree = "<group>"; };
 		3D048976DFEF3092C2BD1B19 /* SyncStatusIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusIndicator.swift; sourceTree = "<group>"; };
 		3DFCCEC6CA0F87A004C26762 /* ReminderSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderSource.swift; sourceTree = "<group>"; };
+		3E48D9A9EB1C2957AAF830D8 /* ActivityTypeOrderSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeOrderSaver.swift; sourceTree = "<group>"; };
 		3E716C2C388DE5CE91B5AA48 /* CloudKitNotificationAuthorFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitNotificationAuthorFilter.swift; sourceTree = "<group>"; };
 		3FA86B6B432A36E2F2D65828 /* ActivityReminderMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityReminderMetadata.swift; sourceTree = "<group>"; };
 		453B098EAF3B2DCBDF614CAE /* LocalCacheService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalCacheService.swift; sourceTree = "<group>"; };
@@ -394,6 +397,7 @@
 		D01CB5FE7A37E541C9A6B921 /* WatchDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDiagnosticsView.swift; sourceTree = "<group>"; };
 		D0DD98F406B70AB77752F4BC /* ReminderDateValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderDateValidatorTests.swift; sourceTree = "<group>"; };
 		D1CC092C484FA2EF3C1C8F99 /* DeepLinkActivityResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkActivityResolverTests.swift; sourceTree = "<group>"; };
+		D223C2ACF72D9E8172A46E25 /* ActivityTypeOrderSaverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTypeOrderSaverTests.swift; sourceTree = "<group>"; };
 		D283FCFD5C9A7F7537A4A68D /* ActivityReminderMetadataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityReminderMetadataTests.swift; sourceTree = "<group>"; };
 		D2B29533F88E59787F504581 /* CareeOrderServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareeOrderServiceTests.swift; sourceTree = "<group>"; };
 		D301F33E67563B268F54354F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -457,6 +461,7 @@
 				FCB952CA505A1C8479385621 /* ActivityListPaginationTests.swift */,
 				D283FCFD5C9A7F7537A4A68D /* ActivityReminderMetadataTests.swift */,
 				B9427CFA7993E809BA9C6AD5 /* ActivityTests.swift */,
+				D223C2ACF72D9E8172A46E25 /* ActivityTypeOrderSaverTests.swift */,
 				F7FC66039C53C043A170CDEB /* ActivityTypeTests.swift */,
 				2CAABF0E406B89019076ABF7 /* CancellationErrorsTests.swift */,
 				B5259BBD28E45A52AFA48ECA /* CareeOrderingTests.swift */,
@@ -785,6 +790,7 @@
 		EFBFFC1BB70256B45C4DB649 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				3E48D9A9EB1C2957AAF830D8 /* ActivityTypeOrderSaver.swift */,
 				2D69D12BB2B319DB9209C09C /* CancellationErrors.swift */,
 				CD7D36821368CA28F045AC5E /* CareeExportService.swift */,
 				909E249A28330C66DACA9391 /* CareeImportService.swift */,
@@ -1074,6 +1080,7 @@
 				2C10919F9EC1E6254D54F93B /* ActivityType.swift in Sources */,
 				88AADE3324C37848C70CE9CB /* ActivityTypeEditView.swift in Sources */,
 				EA293094D4ABC52691EAE9FA /* ActivityTypeIconView.swift in Sources */,
+				0160CB3BC2DD02B57E21CF7B /* ActivityTypeOrderSaver.swift in Sources */,
 				954AF1830552A69BBBBF3E75 /* ActivityTypeRowView.swift in Sources */,
 				B8A32EC2156D4341717BC8C1 /* AppDelegate.swift in Sources */,
 				DBDD85CBA40365FD7B1059C7 /* AppError.swift in Sources */,
@@ -1173,6 +1180,7 @@
 				2A644DC452002968F6029206 /* ActivityReminderMetadataTests.swift in Sources */,
 				406E8C951037236B6E9AE368 /* ActivityTests.swift in Sources */,
 				30EDBCDDE1471F92D6A2F9CA /* ActivityType.swift in Sources */,
+				30828FB120657A31A3212AE8 /* ActivityTypeOrderSaverTests.swift in Sources */,
 				5F70ED238471FE040C9B3326 /* ActivityTypeTests.swift in Sources */,
 				BEFD99EB7C2AAF4B3A7C2256 /* AppError.swift in Sources */,
 				D86A279265360BB283D27941 /* AppLogger.swift in Sources */,

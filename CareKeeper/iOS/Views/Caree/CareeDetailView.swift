@@ -447,19 +447,21 @@ struct CareeDetailView: View {
     ) async {
         guard !updates.isEmpty else { return }
 
-        do {
-            for (activityType, order) in updates {
-                if Task.isCancelled { return }
-                activityType.listOrder = order
-                try await cloudKitService.updateActivityType(
-                    activityType,
-                    caree: caree,
-                    listOrder: order,
-                    isShared: activityType.caree?.isShared ?? caree.isShared
-                )
+        let service = cloudKitService
+        let saver = ActivityTypeOrderSaver(
+            saveOwned: { activityType, order in
+                try await service.updateActivityType(activityType, caree: caree, listOrder: order)
+            },
+            saveShared: { activityType in
+                guard let sharedService = service.sharedDataService else {
+                    throw AppError.invalidInput("Shared data service not configured")
+                }
+                try await sharedService.updateActivityType(activityType, caree: caree)
             }
+        )
 
-            if Task.isCancelled { return }
+        do {
+            guard try await saver.save(updates, caree: caree) else { return }
 
             if let cache = cloudKitService.cacheService {
                 await cache.refreshPublishedProperties()
