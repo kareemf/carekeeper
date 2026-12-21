@@ -717,12 +717,20 @@ these on its own.
   - superseded (2026-12-21): the owner chose a personal order for participants instead of
     letting them change the shared order. The shared save routing is replaced by the
     personal activity type order tasks below; its owner check no longer applies.
-- [ ] Add `ActivityTypeOrderService` in `Shared/Services`: a participant's personal order
+- [x] Add `ActivityTypeOrderService` in `Shared/Services`: a participant's personal order
       of a shared caree's activity types, cached locally and synced to
       `CD_UserSettings/activityTypeOrder/<careeID>` in the private database (one record
       per caree, last writer wins), with unit tests
   - branch: `impl/activity-type-order-service`
-  - status: `claimed`
+  - status: `complete`
+  - result: New `ActivityTypeOrderService` (orders per caree, `order(for:)`,
+    `setOrder(_:for:)`, `refresh(careeID:)`) and `CloudKitActivityTypeOrderStore`
+    (private database, custom zone, record `CD_UserSettings/activityTypeOrder/<careeID>`,
+    `CD_value` JSON array, `.allKeys` save; missing record or zone reads as none). 15 unit
+    tests with a fake store, including per-caree save independence; tests were written
+    first and failed before the service existed. 216/216 CareKeeperTests pass, stable over
+    three runs; the watch app builds; lint clean. `CareeOrderService.swift` unchanged.
+    Not exercised: the CloudKit store itself (needs iCloud; owner checklist).
   - plan (reviewed by Fable, 2026-12-21): reuse `CareeOrdering.ordered` (types missing
     from the personal order go after it, in the owner's order, like the caree list) and
     `CareeOrderService.encode/decode`; `CareeOrderService.swift` itself is not changed.
